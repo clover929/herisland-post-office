@@ -1,0 +1,98 @@
+#game-shell { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#game-shell[data-cinematic] .topbar, #game-shell[data-cinematic] .controls,
+#game-shell[data-cinematic] .game-stage > :not(canvas) { visibility: hidden; }
+#game-shell[data-cinematic] .game-stage { position: fixed; inset: 0; }
+.top-actions .game-sound { min-width: 0; }
+.game-sound[aria-pressed="false"] { color: #7b6a58; }
+.arrival { position: fixed; z-index: 30; inset: 0; min-height: 0; display: grid; isolation: isolate; overflow: hidden;
+  color: #223e35; background: #eee8d4; }
+.arrival::before { content: ""; position: absolute; z-index: -1; inset: 0; background:
+  linear-gradient(90deg, #fbf2dcf2 0%, #f9eed9ef 16%, #f9eed9d4 28%, #f9eed969 42%, #f9eed918 56%, transparent 64%);
+  pointer-events: none; transition: opacity .42s ease; }
+.arrival-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 65% 59%; z-index: -2; user-select: none; }
+.arrival-title { min-width: 0; align-self: center; margin-inline: clamp(40px, 7.4vw, 152px) 0;
+  margin-top: -1.65vh; max-width: min(510px, 47vw); }
+.arrival-title > * { animation: arrival-title-in .58s ease both; }
+.arrival-seal { width: 55px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #5d7869aa;
+  display: grid; place-items: center; color: #3b6154; background: #fcf5e75e; }
+.arrival-seal .icon { width: 43px; height: 43px; stroke-width: .84; }
+.arrival-title h1 { margin: .31rem 0 .2rem -.055em; font: italic 500 clamp(68px, 9.3vw, 164px)/.99 Georgia, "Songti SC", serif;
+  letter-spacing: -.08em; color: #24483c; text-shadow: 0 1px 0 #fff5d9; animation-delay: .06s; }
+.arrival-edition { width: max-content; padding-bottom: .72rem; border-bottom: 1px solid #8d8e6caf;
+  font: 700 clamp(21px, 2.25vw, 33px)/1.35 "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: .19em; animation-delay: .11s; }
+.arrival-summary { margin: 1.27rem 0 1.68rem; color: #3a5347;
+  font-size: clamp(14px, 1.22vw, 18px); letter-spacing: .035em; line-height: 1.72; animation-delay: .15s; }
+.arrival-start { display: flex; align-items: center; justify-content: space-between; gap: 2.35rem;
+  min-height: 52px; padding: .65rem 1.18rem; border: 1px solid #36574a; border-radius: 7px; background: #36574a;
+  color: #fff5dc; font-weight: 650; letter-spacing: .085em; width: fit-content; box-shadow: 0 4px 16px #3a554036;
+  transition: background .2s, transform .2s; animation-delay: .19s; }
+.arrival-start:hover { background: #274b3e; transform: translateY(-2px); }
+.arrival-start > span:last-child { font-size: 1.16rem; }
+.arrival-keys { display: flex; align-items: center; gap: .31rem; color: #43584d; width: max-content;
+  margin-top: 1.48rem; font-size: .76rem; animation-delay: .22s; }
+.arrival-keys kbd { margin: 0; border-color: #8d947379; background: #fcf5e577; min-width: 20px; height: 21px; }
+.arrival-keys kbd:last-of-type { margin-left: .6rem; }
+.arrival-sound { position: absolute; right: clamp(16px, 3vw, 54px); top: clamp(18px, 4vh, 43px);
+  display: flex; align-items: center; gap: .45rem; padding: .55rem .74rem; border: 1px solid #e8e4cd;
+  border-radius: 7px; background: #fbf4e6ec; font-size: .81rem; color: #324e42; }
+.arrival-sound:hover { background: #fff7e1; }
+.arrival-sound .icon { width: 18px; height: 18px; }
+.arrival[data-step="loading"]::before { background: #faf1dd79; }
+.arrival[data-step="loading"] .arrival-art { filter: blur(4px) saturate(.8); transform: scale(1.014); }
+.arrival-loading, .arrival-error { --walker-width: clamp(111px, 14vw, 154px); align-self: center; justify-self: center; border: 1px solid #fff7df;
+  width: min(520px, calc(100% - 36px)); border-radius: 18px; padding: 1.55rem clamp(1.1rem, 4vw, 2.65rem) 1.65rem;
+  background: linear-gradient(130deg, #faf1dc, #f0e6cf); box-shadow: 0 18px 65px #30413934, 0 0 0 1px #6b674633;
+  animation: arrival-title-in .32s ease both; }
+.arrival-loading h2 { font: 700 1.75rem/1.35 "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: .09em; }
+.arrival-walk { position: relative; margin: .25rem calc(var(--walker-width) / 2) 0;
+  height: 113px; }
+.arrival-walker { position: absolute; left: var(--walk-position, 0%); bottom: -6px; width: var(--walker-width);
+  height: 120px; transform: translateX(-50%); }
+#arrival-actors { display: block; width: 100%; height: 100%; pointer-events: none; }
+.arrival-loading progress { display: block; width: calc(100% - var(--walker-width)); margin-inline: auto; height: 7px; border: 0; border-radius: 8px; overflow: hidden; background: #d9ccb0; color: #587960; appearance: none; }
+.arrival-loading progress::-webkit-progress-bar { background: #d9ccb0; }
+.arrival-loading progress::-webkit-progress-value { background: #587960; border-radius: 8px; }
+.arrival-loading progress::-moz-progress-bar { background: #587960; border-radius: 8px; }
+.arrival-load-status { display: flex; justify-content: space-between; gap: 1rem; margin-top: .65rem;
+  color: #526354; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.arrival[data-step="transition"], .arrival[data-step="reveal"] { background: transparent; }
+.arrival[data-step="transition"] .arrival-art, .arrival[data-step="reveal"] .arrival-art,
+.arrival[data-step="transition"] .arrival-sound, .arrival[data-step="reveal"] .arrival-sound { visibility: hidden; }
+.arrival[data-step="transition"]::before, .arrival[data-step="reveal"]::before { opacity: 0; }
+.arrival-film { --letterbox: clamp(35px, 8.5vh, 93px); position: absolute; inset: 0; overflow: hidden;
+  border-block: var(--letterbox) solid #1e312c; box-shadow: inset 0 -110px 115px -70px #1d332ec9;
+  animation: arrival-film-in .58s ease both; }
+.arrival-film-walker { position: absolute; bottom: -.9vh; left: 50%; transform: translateX(-50%);
+  width: clamp(360px, 59vw, 850px); height: min(48dvh, 450px); }
+.arrival-caption { position: absolute; bottom: clamp(14px, 2.7vh, 36px); left: clamp(28px, 6vw, 112px);
+  display: grid; gap: .35rem; color: #fff2db; text-shadow: 0 2px 14px #203f36; animation: arrival-film-in .82s .32s both; }
+.arrival-caption span { font: italic 500 1.28rem/1 Georgia, serif; }
+.arrival-caption strong { font: 650 clamp(26px, 3vw, 43px)/1.1 "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: .17em; }
+#arrival-skip { position: absolute; bottom: clamp(14px, 2.7vh, 36px); right: clamp(18px, 3vw, 54px);
+  border: 1px solid #eee5c39e; border-radius: 7px; background: #263e36e3; padding: .5rem .65rem;
+  color: #fff3dc; font-size: .82rem; }
+#arrival-skip:hover { background: #18362c; }
+#arrival-skip kbd { margin-left: .4rem; background: #fff1d9; }
+.arrival[data-step="reveal"] .arrival-film { opacity: 0; transition: opacity .38s ease; animation: none; pointer-events: none; }
+.arrival-error p { margin: 0 0 .8rem; line-height: 1.65; }
+.arrival-error .arrival-start { min-height: 40px; }
+@keyframes arrival-title-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes arrival-film-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 960px) {
+  .arrival-title h1 { font-size: clamp(61px, 10vw, 100px); }
+}
+@media (max-width: 725px) {
+  .arrival-art { object-position: 72% 47%; }
+  .arrival::before { background: linear-gradient(0deg, #faf0dafa, #faf0dae3 35%, #faf0da21 68%, transparent); }
+  .arrival-title { align-self: end; margin: 0 0 clamp(16px, 5dvh, 46px) clamp(24px, 7vw, 58px); max-width: 88vw; }
+  .arrival-title h1 { font-size: clamp(56px, 13vw, 76px); }
+  .arrival-summary { margin-block: .55rem .75rem; }
+  .arrival-keys { margin-top: .75rem; }
+  .arrival-seal { display: none; }
+  .game-sound > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival *, .arrival *::before { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
