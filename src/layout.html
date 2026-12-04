@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./arrival.css">
   <link rel="stylesheet" href="./diary.css">
+  <link rel="stylesheet" href="./cabin.css">
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -58,7 +59,7 @@
     </div>
     <div id="arrival-film" class="arrival-film" hidden>
       <div id="arrival-film-walker" class="arrival-film-walker" aria-hidden="true"></div>
-      <div class="arrival-caption"><span>HerIsland</span><strong>潮汐镇</strong></div>
+      <div class="arrival-caption"><span>HerIsland</span><strong>海螺镇</strong></div>
       <button type="button" id="arrival-skip">跳过过场 <kbd>Esc</kbd></button>
     </div>
     <div id="arrival-error" class="arrival-error" hidden role="alert">
@@ -77,7 +78,6 @@
       <div class="balance"><svg class="icon"><use href="#i-coin"/></svg><strong id="coins">24</strong><span>贝币</span></div>
       <button type="button" class="toolbar-button game-sound" data-game-sound aria-label="关闭游戏声音" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>声音</span></button>
       <button type="button" class="toolbar-button" id="bag-button"><svg class="icon"><use href="#i-bag"/></svg><span>背包</span></button>
-      <button type="button" class="toolbar-button" id="journal-button"><svg class="icon"><use href="#i-book"/></svg><span>手记</span></button>
       <button type="button" class="toolbar-button" id="diary-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-diary"/></svg><span>她想日记</span></button>
     </nav>
   </header>
@@ -87,7 +87,7 @@
     <div class="stage-shading"></div>
     <section class="scene-title" aria-label="当前位置">
       <div class="scene-tag"><svg class="icon"><use href="#i-pin"/></svg><span id="region-name">岛屿邮局</span></div>
-      <h1 id="region-heading">潮汐镇</h1>
+      <h1 id="region-heading">海螺镇</h1>
     </section>
 
     <aside class="forecast" aria-label="天气预报">
@@ -126,8 +126,8 @@
 
     <section class="minimap" aria-label="小岛地图">
       <div class="map-heading"><h2>岛屿地图</h2><span><svg class="icon"><use href="#i-compass"/></svg> 北</span></div>
-      <canvas id="map" width="560" height="372" aria-label="标有兴趣社区、种植园、运动平原、牧场、山地和港口的小岛地图"></canvas>
-      <div class="map-legend"><span class="map-player-dot"></span><span id="map-location">你在邮局旁</span></div>
+      <canvas id="map" width="560" height="372" aria-label="显示地理区域及主角位置与朝向的小岛地图"></canvas>
+      <div class="map-legend"><span class="map-player-dot"></span><span id="map-location">你在海螺镇</span></div>
     </section>
   </main>
 
@@ -178,6 +178,20 @@
     </div>
   </dialog>
   <dialog class="diary" id="diary" aria-labelledby="diary-title"></dialog>
+  <dialog class="cabin" id="cabin" aria-labelledby="cabin-title">
+    <header class="cabin-header">
+      <div><h2 id="cabin-title">海边小屋</h2><p class="cabin-day"></p></div>
+      <button type="button" class="secondary cabin-close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>回到岛上</button>
+    </header>
+    <div class="cabin-layout">
+      <div class="cabin-scene"><canvas aria-label="海边小屋室内，摆有衣橱、猫碗、猫砂盆和兴趣墙" aria-describedby="cabin-walk-hint"></canvas><p class="cabin-walk-hint" id="cabin-walk-hint"><kbd>WASD</kbd> 或方向键行走 <kbd>Shift</kbd> 快走</p><p class="cabin-room-error" hidden>室内画面暂时无法载入。右侧功能仍可使用。</p></div>
+      <section class="cabin-sidebar" aria-label="小屋功能">
+        <nav class="cabin-nav" aria-label="小屋功能"></nav>
+        <div class="cabin-content" id="cabin-content"></div>
+        <p class="cabin-feedback" role="status" tabindex="-1"></p>
+      </section>
+    </div>
+  </dialog>
   <noscript>请在支持 JavaScript 的桌面浏览器中打开 HerIsland。</noscript>
   <script type="module" src="./main.js"></script>
 </body>

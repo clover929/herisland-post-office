@@ -52,7 +52,7 @@ function replyText(target, reply, heading = 'h3') {
   }
 }
 
-export function connectDiary({ dialog, getDay }) {
+export function connectDiary({ dialog, getDay, getJournalContent }) {
   dialog.innerHTML = `
     <header class="diary-header">
       <div class="diary-mark" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></div>
@@ -66,6 +66,7 @@ export function connectDiary({ dialog, getDay }) {
       <button type="button" data-diary-view="write" aria-controls="diary-write" aria-pressed="true">写日记</button>
       <button type="button" data-diary-view="summary" aria-controls="diary-summary-form" aria-pressed="false">我的小结</button>
       <button type="button" data-diary-view="history" aria-controls="diary-history" aria-pressed="false">往日记录</button>
+      <button type="button" data-diary-view="journal" aria-controls="diary-journal" aria-pressed="false">手记</button>
     </nav>
     <div class="diary-spread" id="diary-write">
       <form class="diary-form" id="diary-form">
@@ -113,6 +114,14 @@ export function connectDiary({ dialog, getDay }) {
       </div>
       <div id="diary-entries"></div>
     </section>
+    <section class="diary-journal" id="diary-journal" aria-label="手记" hidden>
+      <nav class="tabbar" aria-label="手记分类">
+        <button type="button" data-journal-view="stories" aria-controls="diary-journal-content" aria-pressed="true" class="active">见闻</button>
+        <button type="button" data-journal-view="ranch" aria-controls="diary-journal-content" aria-pressed="false">牧场与鸡舍</button>
+        <button type="button" data-journal-view="training" aria-controls="diary-journal-content" aria-pressed="false">户外与兴趣</button>
+      </nav>
+      <div class="diary-journal-content" id="diary-journal-content"></div>
+    </section>
     <p class="diary-status" id="diary-status" role="status" tabindex="-1"></p>`;
 
   const find = (id) => dialog.querySelector('#diary-' + id);
@@ -126,6 +135,7 @@ export function connectDiary({ dialog, getDay }) {
   const storage = find('storage');
   const savedList = find('entries');
   const tabs = [...dialog.querySelectorAll('[data-diary-view]')];
+  const journalTabs = [...dialog.querySelectorAll('[data-journal-view]')];
   const drafts = new Map();
   const recapDrafts = new Map();
   let entries = [];
@@ -133,6 +143,7 @@ export function connectDiary({ dialog, getDay }) {
   let previousFocus;
   let currentDay = 1;
   let currentMood = '';
+  let journalView = 'stories';
 
   function showStorage() {
     storage.textContent = storageAvailable ? '日记保存在此浏览器。' : '此浏览器无法保存日记，改动仅在当前页面保留。';
@@ -274,10 +285,20 @@ export function connectDiary({ dialog, getDay }) {
       : [node('p', 'diary-history-empty', '保存第一篇日记后，就能来这里翻阅。')]));
   }
 
+  function renderJournal() {
+    for (const tab of journalTabs) {
+      const active = tab.dataset.journalView === journalView;
+      tab.setAttribute('aria-pressed', String(active));
+      tab.classList.toggle('active', active);
+    }
+    find('journal-content').innerHTML = getJournalContent(journalView);
+  }
+
   function showView(name) {
     find('write').hidden = name !== 'write';
     find('summary-form').hidden = name !== 'summary';
     find('history').hidden = name !== 'history';
+    find('journal').hidden = name !== 'journal';
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.diaryView === name));
     refreshEntries();
     if (name === 'history') {
@@ -287,6 +308,8 @@ export function connectDiary({ dialog, getDay }) {
       recap.value = recapDrafts.get(currentDay) ?? selectedEntry()?.reflection ?? '';
       recapStatus.textContent = '';
       updateRecap();
+    } else if (name === 'journal') {
+      renderJournal();
     } else {
       body.setCustomValidity('');
       restoreFields();
@@ -306,6 +329,12 @@ export function connectDiary({ dialog, getDay }) {
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => { status.textContent = ''; showView(tab.dataset.diaryView); });
+  }
+  for (const tab of journalTabs) {
+    tab.addEventListener('click', () => {
+      journalView = tab.dataset.journalView;
+      renderJournal();
+    });
   }
   body.addEventListener('input', () => { body.setCustomValidity(''); draft(); });
   recap.addEventListener('input', () => {

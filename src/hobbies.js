@@ -96,7 +96,7 @@ function buildDialog() {
   dialog.innerHTML = `
     <header>
       <div class="hobby-title"><span class="hobby-title-mark" aria-hidden="true">❧</span><div>
-        <h2 id="hobby-title">兴趣社区</h2><p class="hobby-subtitle">潮汐镇共同工坊</p>
+        <h2 id="hobby-title">兴趣社区</h2><p class="hobby-subtitle">海螺镇共同工坊</p>
       </div></div>
       <button id="hobby-close" type="button" data-hobby-action="close">回到岛上</button>
     </header>

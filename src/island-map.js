@@ -2,90 +2,99 @@ const ink = '#334e43';
 const land = '#b2c39c';
 const water = '#80b2b0';
 const orchardColors = { apple: '#c89a82', cherry: '#b7889f', lemon: '#d9c678' };
-const landmarkNames = {
-  waterfall: '瀑布', hill: '丘陵', cliff: '海崖', mountain: '青松山',
-  lake: '静水湖', river: '芦苇河', bridge: '木桥', ranch: '牧场', coop: '鸡舍',
-  orchard: '种植园', sports: '运动平原',
+export const REGION_NAMES = {
+  town: '海螺镇', forest: '风吹森林', harbor: '东岸港口', beach: '拾贝沙滩',
+  sea: '环岛海域', waterfall: '风帘瀑布', hill: '西北丘陵', cliff: '听风崖',
+  mountain: '青松山', lake: '静水湖', river: '芦苇河', ranch: '高地牧场',
+  orchard: '高坡果园', sports: '运动平原', garden: '湖边菜园',
 };
-const pointNames = { shop: '商店', post: '邮局', dock: '港口', hobbies: '兴趣社区' };
 
 export function mapProjection(bounds, width, height) {
   const { minX, maxX, minZ, maxZ } = bounds;
-  const scale = Math.min((width - 50) / (maxX - minX), (height - 16) / (maxZ - minZ));
+  const scale = Math.min((width - 18) / (maxX - minX), (height - 18) / (maxZ - minZ));
   const left = (width - (maxX - minX) * scale) * .5;
   const top = (height - (maxZ - minZ) * scale) * .5;
   return (x, z) => [left + (x - minX) * scale, top + (z - minZ) * scale];
 }
 
-function labelsFor(world) {
-  const town = world.points.filter(({ type }) => Object.hasOwn(pointNames, type))
-    .map(({ x, z, type }) => ({ x, z, label: pointNames[type], kind: type }));
-  const hobby = town.find(({ kind }) => kind === 'hobbies');
-  const landscape = world.mapData.landmarks.filter(({ kind }) => kind !== 'hobbies')
-    .map(({ x, z, label, kind }) => ({ x, z, label: landmarkNames[kind] || label, kind }));
-  const featured = landscape.filter(({ kind }) => kind === 'orchard' || kind === 'sports');
-  const shore = [{ x: -20, z: -15, label: '森林', kind: 'forest' }, { x: -13, z: 17, label: '沙滩', kind: 'beach' }];
-  return [hobby, ...featured, ...town.filter(({ kind }) => kind !== 'hobbies'),
-    ...landscape.filter((point) => !featured.includes(point)), ...shore].filter(Boolean);
+function labelsFor(landmarks) {
+  const anchors = new Map(landmarks.map(({ x, z, kind }) => [kind, [x, z]]));
+  anchors.set('town', [0, 3]);
+  anchors.set('forest', [-13, -16]);
+  anchors.set('harbor', [21, 10]);
+  anchors.set('beach', [-13, 17]);
+  anchors.set('garden', [-14, -26]);
+  return ['town', 'forest', 'lake', 'mountain', 'orchard', 'ranch', 'sports', 'harbor',
+    'beach', 'waterfall', 'river', 'garden', 'cliff', 'hill']
+    .filter((kind) => anchors.has(kind))
+    .map((kind) => ({ label: REGION_NAMES[kind], position: anchors.get(kind) }));
 }
 
-function drawLabels(context, project, world, width, height) {
+function drawLabels(context, project, labels, width, height) {
   const placed = [];
-  context.font = '650 10px "PingFang SC", system-ui';
+  context.font = '650 11px "PingFang SC", system-ui';
   context.textBaseline = 'middle';
-  for (const { x, z, label, kind } of labelsFor(world)) {
-    const [px, py] = project(x, z);
+  for (const { label, position } of labels) {
+    const [px, py] = project(...position);
     const textWidth = context.measureText(label).width;
     const right = px + 7;
     const left = px - textWidth - 7;
-    const above = py - 12;
-    const below = py + 12;
-    const choices = kind === 'hobbies' ? [[left, above], [right, above]] : [];
-    choices.push([right, py], [left, py], [right, above], [left, above],
-      [right, below], [left, below], [px - textWidth / 2, py - 19], [px - textWidth / 2, py + 18]);
+    const choices = [[right, py], [left, py], [right, py - 13], [left, py - 13],
+      [right, py + 13], [left, py + 13]];
     const candidate = choices.map(([xx, yy]) => ({ xx, yy, right: xx + textWidth }))
-      .find((p) => p.xx >= 4 && p.right <= width - 5 && p.yy >= 7 && p.yy < height - 6 &&
-        !placed.some((other) => Math.abs(p.yy - other.yy) < 11 && p.xx < other.right + 4 && p.right > other.xx - 4));
-    if (candidate) {
-      placed.push(candidate);
-      const { xx, yy, right } = candidate;
-      if (Math.abs(yy - py) > 6) {
-        context.beginPath();
-        context.moveTo(px, py);
-        context.lineTo(Math.max(xx - 2, Math.min(right + 2, px)), yy);
-        context.strokeStyle = kind === 'hobbies' ? '#497365' : '#6a806a9c';
-        context.lineWidth = .8;
-        context.stroke();
-      }
-      context.strokeStyle = '#ecedd4dc';
-      context.lineWidth = 2.7;
-      context.strokeText(label, xx, yy);
-      context.fillStyle = ink;
-      context.fillText(label, xx, yy);
+      .find((p) => p.xx >= 4 && p.right <= width - 4 && p.yy >= 7 && p.yy < height - 6 &&
+        !placed.some((other) => Math.abs(p.yy - other.yy) < 14 && p.xx < other.right + 5 && p.right > other.xx - 5));
+    if (!candidate) continue;
+    placed.push(candidate);
+    const { xx, yy } = candidate;
+    if (Math.abs(yy - py) > 6) {
+      context.beginPath();
+      context.moveTo(px, py);
+      context.lineTo(px < xx ? xx - 2 : candidate.right + 2, yy);
+      context.strokeStyle = '#68867399';
+      context.lineWidth = .75;
+      context.stroke();
     }
-    context.fillStyle = kind === 'hobbies' ? '#466c59' : orchardColors[kind] || '#f9f0d9';
-    context.strokeStyle = '#fff4d9';
-    context.lineWidth = .7;
-    context.beginPath();
-    context.arc(px, py, kind === 'hobbies' ? 2.7 : 1.85, 0, Math.PI * 2);
-    context.fill();
-    if (kind === 'hobbies' || orchardColors[kind]) context.stroke();
+    context.strokeStyle = '#f0f2df';
+    context.lineWidth = 2.4;
+    context.strokeText(label, xx, yy);
+    context.fillStyle = ink;
+    context.fillText(label, xx, yy);
   }
 }
 
 export function createIslandMap(canvas, world) {
   const context = canvas.getContext('2d');
   if (!context) return { draw() {} };
-  const width = canvas.width / 2;
-  const height = canvas.height / 2;
-  const project = mapProjection(world.mapData.bounds, width, height);
   const layer = document.createElement('canvas');
-  layer.width = canvas.width;
-  layer.height = canvas.height;
   const base = layer.getContext('2d');
-  const { lake, river, trails, orchardPaths = [], orchards = [], pasture = [], sports = [] } = world.mapData;
-  const stage = world.points.find(({ type }) => type === 'contest');
+  const { bounds, lake, river, trails, orchardPaths = [], orchards = [], pasture = [], sports = [], landmarks = [] } = world.mapData;
+  const labels = labelsFor(landmarks);
+  let width = 0;
+  let height = 0;
+  let ratio = 0;
+  let project;
   let lastTide;
+  let displayedX;
+  let displayedZ;
+  let displayedHeading;
+
+  function resize() {
+    const nextWidth = canvas.clientWidth;
+    const nextHeight = canvas.clientHeight;
+    const nextRatio = Math.min(window.devicePixelRatio || 1, 2);
+    if (!nextWidth || !nextHeight) return false;
+    if (width !== nextWidth || height !== nextHeight || ratio !== nextRatio) {
+      width = nextWidth;
+      height = nextHeight;
+      ratio = nextRatio;
+      layer.width = canvas.width = Math.round(width * ratio);
+      layer.height = canvas.height = Math.round(height * ratio);
+      project = mapProjection(bounds, width, height);
+      lastTide = undefined;
+    }
+    return true;
+  }
 
   function shape(points, close = false) {
     base.beginPath();
@@ -99,7 +108,7 @@ export function createIslandMap(canvas, world) {
 
   function paintBase(tide) {
     lastTide = tide;
-    base.setTransform(2, 0, 0, 2, 0, 0);
+    base.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     base.fillStyle = '#c8dfda';
     base.fillRect(0, 0, width, height);
     shape(world.landOutline, true);
@@ -161,42 +170,35 @@ export function createIslandMap(canvas, world) {
     base.strokeStyle = '#d5dcbc';
     base.stroke();
     base.restore();
-    if (stage) {
-      const [x, y] = project(stage.x, stage.z);
-      base.fillStyle = '#9a6857';
-      base.strokeStyle = '#fff0cb';
-      base.lineWidth = .75;
-      base.fillRect(x - 3.3, y - 2.8, 6.6, 4.8);
-      base.strokeRect(x - 3.3, y - 2.8, 6.6, 4.8);
-    }
-    drawLabels(base, project, world, width, height);
+    drawLabels(base, project, labels, width, height);
   }
 
-  function draw(frame, used) {
-    if (lastTide !== frame.tide) paintBase(frame.tide);
+  function draw(frame) {
+    if (!resize()) return;
+    const { x, z, heading } = world.playerMapPose ?? frame;
+    const backgroundChanged = lastTide !== frame.tide;
+    if (!backgroundChanged && displayedX === x && displayedZ === z && displayedHeading === heading) return;
+    if (backgroundChanged) paintBase(frame.tide);
+    displayedX = x;
+    displayedZ = z;
+    displayedHeading = heading;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.drawImage(layer, 0, 0);
-    context.setTransform(2, 0, 0, 2, 0, 0);
-    for (const point of world.points) {
-      const isFishing = point.type === 'fish' && (!used[point.id] || point.id === frame.lakeFishing?.pointId) &&
-        (frame.sailing ? point.mode !== 'shore' : point.mode === 'shore');
-      if (!isFishing && point.id !== frame.herding?.nextId) continue;
-      context.beginPath();
-      context.arc(...project(point.x, point.z), isFishing ? 2.7 : 4, 0, Math.PI * 2);
-      context.fillStyle = isFishing ? '#336975' : '#ad7b3c';
-      context.fill();
-      context.lineWidth = 1.25;
-      context.strokeStyle = '#fff6df';
-      context.stroke();
-    }
-    const [px, py] = project(frame.x, frame.z);
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    context.save();
+    context.translate(...project(x, z));
+    context.rotate(-(heading ?? 0));
     context.beginPath();
-    context.arc(Math.max(5, Math.min(width - 5, px)), Math.max(5, Math.min(height - 5, py)), 3.8, 0, Math.PI * 2);
+    context.arc(0, 0, 4.2, Math.PI * .82, Math.PI * 2.18);
+    context.lineTo(0, 7.9);
+    context.closePath();
     context.fillStyle = '#a45542';
     context.fill();
+    context.lineJoin = 'round';
     context.lineWidth = 1.6;
     context.strokeStyle = '#fff6df';
     context.stroke();
+    context.restore();
   }
 
   return { draw };

@@ -1,6 +1,7 @@
 import { HALL_PROFILES, fameLetter } from './hall-of-fame.js';
 import { guestTopics } from './diner-dialogue.js';
 import { orchardDaysRemaining, ORCHARD_GROWTH_DAYS } from './orchard-growth.js';
+import { createCabinState } from './cabin-state.js';
 
 const SAVE_KEY = 'herisland-graybox-v1';
 const ARRIVAL_INTERVAL = 4000;
@@ -310,6 +311,7 @@ export function createGame(random = Math.random) {
     totalFishing: 0, treasureCount: 0, dinnerEarned: 0, journal: [],
     lakeFishing: null, lakeFishingLastDay: null, lakeFishingStreak: 0,
     forecast: randomForecast(random), nextForecast: randomForecast(random), lastDay: null,
+    cabin: createCabinState(),
   };
   for (const [item, quantity] of Object.entries({ rice: 4, mushroom: 1, herb: 2, potato: 2 })) {
     addStock(state, item, quantity);
@@ -324,6 +326,7 @@ export function loadGame() {
         ['morning', 'afternoon', 'evening'].includes(saved.phase) &&
         saved.stock && saved.forecast && saved.nextForecast) {
       const state = { ...createGame(), ...saved };
+      state.cabin = createCabinState(saved.cabin, state.day);
       restoreStock(state, saved.stock, saved.stockBatches);
       restoreLakeFishing(state, !Object.hasOwn(saved, 'lakeFishingLastDay'));
       const harvested = saved.orchardHarvests;

@@ -190,7 +190,7 @@ function lakeOutline(steps) {
   });
 }
 export const mapData={
-  bounds:{minX:-134,maxX:40,minZ:-166,maxZ:33},
+  bounds:{minX:-147,maxX:64,minZ:-176,maxZ:53},
   lake:lakeOutline(46),
   river:river.nodes.filter((_,index)=>index%3===0).map(({point})=>[point.x,point.z]),
   orchards:orchardZones,

@@ -83,7 +83,7 @@ button, h1, h2, h3, p, ol { margin: 0; }
 .minimap { bottom: 23px; right: 28px; width: 264px; padding: 12px; }
 .map-heading span { display: flex; align-items: center; gap: 3px; font-size: .72rem; color: #5f756a; }
 .map-heading .icon { width: 14px; height: 14px; }
-#map { width: 100%; height: auto; display: block; border: 1px solid #bdd2cb; border-radius: 7px; margin-top: 8px; background: #c9dedb; }
+#map { width: 100%; height: auto; aspect-ratio: 560 / 372; display: block; border: 1px solid #bdd2cb; border-radius: 7px; margin-top: 8px; background: #c9dedb; }
 .map-legend { display: flex; align-items: center; gap: 6px; margin: 7px 0 0 1px; color: #4b655a; font-size: .74rem; }
 .map-player-dot { background: #9a533f; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 2px #f7e8d8; }
 .interact { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); max-width: 36%; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 7px 8px; border: 1px solid #fff9; border-radius: 9px; background: #f7f1e2; color: #2b4c3e; box-shadow: var(--shadow); font-size: .86rem; white-space: nowrap; }

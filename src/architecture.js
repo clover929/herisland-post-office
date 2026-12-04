@@ -364,6 +364,13 @@ function paintSign(parent, headline, subtitle, x, y, z, w, h, field, ink, accent
 }
 
 function storefront(home,kit,d,h,role,trim) {
+  if (role === 'home') {
+    const z = d*.5;
+    kit.panel('#567269',0,2.31,z+.089,1.62,.358,.12,'wood',STILL,.022);
+    kit.panel('#deceb0',0,2.31,z+.155,1.49,.294,.036,'wood',STILL,.015);
+    paintSign(home,'海 边 小 屋','',0,2.31,z+.178,1.39,.254,'#deceb0','#394f44','#6f8a79');
+    return;
+  }
   const post = role === 'post';
   const hobbies = role === 'hobbies';
   const w = post ? 3.39 : 2.31;

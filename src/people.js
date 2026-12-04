@@ -185,6 +185,94 @@ const hero = {
   hairStyle: 'long', glasses: true, bag: true, style: 'postmaster',
 };
 
+const homeOutfits = {
+  original: hero,
+  sea: { coat: '#718b9f', seams: '#4d657a', lightCoat: '#abc0c6', skirt: '#668194', shirt: '#e5d4b6',
+    hat: '#3c526c', hatTrim: '#759798', boots: '#404d63', bootTrim: '#5a7286' },
+  moss: { coat: '#7e9673', seams: '#52684f', lightCoat: '#b1bd92', skirt: '#738563', shirt: '#443c34',
+    hat: '#3f5442', hatTrim: '#6f8565', boots: '#514333', bootTrim: '#786643' },
+  berry: { coat: '#a75e70', seams: '#763c51', lightCoat: '#cd8794', skirt: '#975569', shirt: '#eee0c7',
+    hat: '#694152', hatTrim: '#99677a', boots: '#58414a', bootTrim: '#895c66' },
+};
+
+const outfitParts = ['coat','seams','lightCoat','skirt','shirt','hat','hatTrim','boots','bootTrim'];
+
+function buildOutfitRecolor(model) {
+  const pigmentKey = (r,g,b) => `${Math.fround(r)}/${Math.fround(g)}/${Math.fround(b)}`;
+  const base = new Map(outfitParts.map((part) => {
+    const { r,g,b } = new THREE.Color(hero[part]);
+    return [pigmentKey(r,g,b),part];
+  }));
+  const colorGroups = [];
+  const singleMaterials = [];
+  model.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const vertices = mesh.geometry.getAttribute('color');
+    if (!vertices) {
+      const { r,g,b } = mesh.material.color;
+      const part = base.get(pigmentKey(r,g,b));
+      if (part) {
+        const original = mesh.material;
+        const local = original.clone();
+        local.onBeforeCompile = original.onBeforeCompile;
+        local.customProgramCacheKey = original.customProgramCacheKey;
+        mesh.material = local;
+        singleMaterials.push({ mesh,part });
+      }
+      return;
+    }
+
+    const slots = new Map();
+    for (let index=0;index<vertices.count;index++) {
+      const part = base.get(pigmentKey(vertices.getX(index),vertices.getY(index),vertices.getZ(index)));
+      if (!part) continue;
+      if (!slots.has(part)) slots.set(part,[]);
+      slots.get(part).push(index);
+    }
+    if (slots.size) colorGroups.push({ vertices,slots });
+  });
+
+  return (palette) => {
+    const colors = new Map(outfitParts.map((part) => [part,new THREE.Color(palette[part])]));
+    for (const { mesh,part } of singleMaterials) mesh.material.color.copy(colors.get(part));
+    for (const { vertices,slots } of colorGroups) {
+      for (const [part,indices] of slots) {
+        const { r,g,b } = colors.get(part);
+        for (const index of indices) vertices.setXYZ(index,r,g,b);
+      }
+      vertices.needsUpdate = true;
+    }
+  };
+}
+
+function homeWardrobe(model,torso) {
+  const seaPin = joint(torso,.084,.358,.107);
+  oval(seaPin,'#ece0bd',0,0,0,.025,.028,.010,true);
+  cord(seaPin,'#718ea2',[[-.016,-.001,.009],[-.006,.006,.012],[.006,-.003,.012],[.017,.003,.009]],.003,8);
+
+  const scarf = joint(torso);
+  cord(scarf,'#d0ad76',[[-.068,.545,.033],[-.054,.528,.052],[0,.521,.063],[.048,.529,.053],[.064,.547,.022]],.018,18);
+  block(scarf,'#d0ad76',.034,.469,.077,.037,.124,.015,.008).rotation.z = -.21;
+
+  const bow = joint(torso,0,.507,.077);
+  oval(bow,'#edc9b5',-.032,0,0,.037,.020,.010,true).rotation.z = .22;
+  oval(bow,'#edc9b5',.032,0,0,.037,.020,.010,true).rotation.z = -.22;
+  oval(bow,'#b66e7a',0,0,.008,.016,.014,.009,true);
+  const accessories = { sea: seaPin,moss: scarf,berry: bow };
+  for (const accessory of Object.values(accessories)) accessory.visible = false;
+
+  let outfit = 'original';
+  let recolor;
+  return (id) => {
+    const next = Object.hasOwn(homeOutfits,id) ? id : 'original';
+    if (next === outfit) return;
+    recolor ??= buildOutfitRecolor(model);
+    recolor(homeOutfits[next]);
+    for (const [key,accessory] of Object.entries(accessories)) accessory.visible = key === next;
+    outfit = next;
+  };
+}
+
 const islanders = [
   { skin:'#d09771', blush:'#bc715e', ear:'#a45d4d', hair:'#40322b', lightHair:'#60463a', iris:'#3b2924', lip:'#884b46', coat:'#879377', lightCoat:'#acb396', shirt:'#d9cab4', seams:'#566344', skirt:'#82735e', boots:'#775449', bootTrim:'#956c59', sole:'#4a3631', button:'#e1c997', hairStyle:'bun', style:'apron', height:.96 },
   { skin:'#a46a50', blush:'#a1574f', ear:'#884b40', hair:'#2e2525', lightHair:'#4d3631', iris:'#3e2923', lip:'#844841', coat:'#a87883', lightCoat:'#c89596', shirt:'#e9d7bc', seams:'#745666', skirt:'#646f6a', boots:'#67544b', bootTrim:'#82645a', sole:'#493831', button:'#e5c8a4', hairStyle:'bob', style:'skirt', height:.93 },
@@ -530,7 +618,7 @@ function placeLeg(leg,y,z,pelvisY) {
   leg.ankle.rotation.x = -leg.thigh.rotation.x-knee;
 }
 
-function createPerson(p,index) {
+function createPerson(p,index,withWardrobe = false) {
   const root = new THREE.Group();
   root.name = p.bag ? 'Postmaster' : 'Island Visitor '+(index+1);
   // Scale the model rather than its world-owned root, so navigation keeps shared units.
@@ -563,6 +651,7 @@ function createPerson(p,index) {
   const arms = [-1,1].map((side)=>makeArm(torso,p,side));
   const legs = [-1,1].map((side)=>makeLeg(pelvis,p,side));
   bake(model);
+  const setOutfit = withWardrobe ? homeWardrobe(model,torso) : undefined;
 
   let cycle = 0;
   const phaseOffset = p.bag ? 0 : (index+.4)*1.16;
@@ -688,7 +777,7 @@ function createPerson(p,index) {
     }
   }
   animate();
-  return { root, animate };
+  return { root, animate, setOutfit };
 }
 
 const travelWardrobe = {
@@ -701,7 +790,7 @@ const travelWardrobe = {
 
 export function createPlayer(activity = null) {
   const wardrobe = travelWardrobe[activity];
-  return createPerson(wardrobe ? { ...hero, style: 'trousers', bag: false, ...wardrobe } : hero, 0);
+  return createPerson(wardrobe ? { ...hero, style: 'trousers', bag: false, ...wardrobe } : hero, 0, !wardrobe);
 }
 
 export function createVisitor(index = 0) {

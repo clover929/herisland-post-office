@@ -210,7 +210,10 @@
 .diary-summary-actions button:disabled { border-color: #cbd6c7; background: #e7ece1; color: #506258; }
 .diary-summary-form .diary-status { margin-top: 0; }
 
-.diary-history { padding-top: 23px; }
+.diary-history, .diary-journal { padding-top: 23px; }
+.diary-journal .tabbar { width: fit-content; }
+.diary-journal-content { overflow-wrap: anywhere; line-height: 1.65; }
+.diary-journal-content .letter-paper h3 { margin: 2px 0 6px; }
 .diary-trend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 20px; margin-bottom: 13px; padding: 13px 15px; border: 1px solid #d3ddce; border-radius: 9px; background: #e9eee2; }
 .diary-trend h3 { font: 700 1.03rem/1.5 var(--diary-serif); }
 .diary-trend p { color: var(--diary-muted); font-size: .94rem; line-height: 1.5; }

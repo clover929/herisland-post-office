@@ -13,9 +13,13 @@ import { gradedGround, gradingTrails, inSports, isGradedWalkway, sportsApproach 
 import { buildUplands, coastMultiplier, coreCoastMultiplier, highlandCoast, highlandGround, islandCoast, landOutline, mapData, nearTrailBridge, raisedTrail, uplandBoundary, uplandCoast, uplandCoastMultiplier, uplandGround, uplandPoints, uplandWet } from './uplands.js';
 import { buildHighlands, buildHobbyWorkshop, highlandPaths, highlandPoints, hobbyPath, inCoop } from './highlands.js';
 
+const cabinSite = { x: -25.7, z: -2, width: 4.65, depth: 3.9 };
+const cabinEntrance = { id: 'coastal-home', name: '海边小屋', type: 'home', action: '回海边小屋',
+  x: cabinSite.x, z: cabinSite.z + 3.52, radius: 2.5 };
 const townPoints = [
   { id: 'post', name: '邮局 · 餐厅', type: 'post', x: 0, z: 1 },
   { id: 'shop', name: '小镇杂货铺', type: 'shop', x: -12, z: -5 },
+  cabinEntrance,
   { id: 'dock', name: '帆船码头', type: 'dock', x: 21, z: 10, sailX: 22.8, sailZ: 13.12, landX: 19.2, landZ: 10 },
   { id: 'grove-mushroom', name: '林间蘑菇', type: 'forage', item: 'mushroom', x: -13, z: -12 },
   { id: 'grove-herb', name: '野香草', type: 'forage', item: 'herb', x: -18, z: -10 },
@@ -118,6 +122,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   const orchardRandom = rng(329557);
   const worksRandom = rng(464072);
   const workshopRandom = rng(19264);
+  const cabinRandom = rng(24690);
   const obstacles = [];
   const collision = createCollision();
   const markers = [];
@@ -261,6 +266,8 @@ export function createWorld(canvas, reportProgress = () => {}) {
     [8.23,-9.27],[11.0,-9.39],[13.3,-8.78],[15.09,-8.65]], 1.76, '#cdc1a0');
   path([[-3.6,13.6],[-8,11.6],[-13,11.4],[-18,13]],1.42,'#d2bb97');
   path(hobbyPath.points,hobbyPath.width,hobbyPath.color,workshopRandom);
+  path([[-12.02,.39],[-14.98,.82],[-18.1,1.52],[-21.2,2.1],[-23.9,2.22],[-25.15,2.04],
+    [cabinEntrance.x,cabinEntrance.z]],1.45,'#ddc2a0',cabinRandom);
   const townPaths = paths.filter(pathway=>pathway.randomize===random);
   path([[-6,-22],[-9.0,-25.35],[-12.6,-27.5],[-15.4,-29.8],[-18.1,-32.2],[-20.9,-34.0]],1.8,'#d3bb99',uplandRandom);
   path([[-15.4,-29.8],[-19.8,-28.7],[-25.0,-31.5],[-32.0,-35.1]],1.55,'#cab795',uplandRandom);
@@ -287,10 +294,15 @@ export function createWorld(canvas, reportProgress = () => {}) {
   function groundsClear(x,z) {
     return z < -32 && (inSports(x,z) || inCoop(x,z) || (x>-54.46 && x<-42.56 && z>-67.42 && z<-56.36) || isGradedWalkway(x,z,.53));
   }
+  function withinCabinLot(x,z,margin) {
+    return Math.abs(x-cabinSite.x) < cabinSite.width*.5+margin && Math.abs(z-cabinSite.z) < cabinSite.depth*.5+margin;
+  }
 
   const { house, dock } = createArchitecture(renderer, groupAt, ground, walkHeight, obstacles);
   const post = house(0, -4.35, { w: 7.5, d: 4.9, h: 3.2, wall: '#d99f83', roof: '#69818b', trim: '#e4c7a4', door: '#975e5b', shutter: '#729286', role: 'post', arch: true });
   const store = house(-12, -8.26, { w: 4.75, d: 4.56, h: 2.79, wall: '#c4a465', roof: '#788777', trim: '#ddc99d', door: '#697d69', shutter: '#a78957', role: 'store' });
+  const cabin = house(cabinSite.x, cabinSite.z, { w: cabinSite.width, d: cabinSite.depth, h: 2.52, wall: '#9ba68e', roof: '#527b7c', trim: '#e3d3ae', door: '#a36959', shutter: '#5c827a', role: 'home', arch: true });
+  const cabinObstacle = obstacles.at(-1);
   house(10.65, -5.08, { w: 4.1, d: 3.55, h: 2.39, wall: '#d0b18a', roof: '#9b7267', trim: '#e9cb9f', door: '#6b867d', shutter: '#929777' });
   house(-5.89, -6.67, { w: 3.35, d: 3.57, h: 2.52, wall: '#b3b293', roof: '#697e81', trim: '#d9c5a5', door: '#a56b59', shutter: '#b18a60', arch: true });
   house(15.02, -12.17, { w: 4.02, d: 3.61, h: 2.54, wall: '#acb28e', roof: '#667a70', trim: '#d5c5a0', door: '#678878', shutter: '#aca174' });
@@ -335,6 +347,8 @@ export function createWorld(canvas, reportProgress = () => {}) {
   boxPlant(post, 2.96, .03, 2.86, 1.54, '#819258');
   boxPlant(post, -2.84, .03, 2.84, 1.48, '#8b925a');
   boxPlant(store, 1.44, .03, 2.63, .92);
+  boxPlant(cabin, -1.55, .02, 2.23, .96, '#829779');
+  boxPlant(cabin, 1.63, .03, 2.17, 1.13, '#6f8d73');
 
   function bench(x, z, turn, facing = '#b68d63') {
     const station = groupAt(x, ground(x, z), z);
@@ -487,7 +501,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   const dabGreens = ['#9db485', '#b2af7e', '#819c80', '#bfbb8d', '#9da38c', '#788e7f', '#a4af83'];
   function growShrub(shrub, radius) {
     const [x,,z,scale] = shrub;
-    if (nearTravelSurface(x,z,scale*1.15)) return;
+    if (withinCabinLot(x,z,scale+.13) || nearTravelSurface(x,z,scale*1.15)) return;
     clusters.push(shrub);
     collision.add(disk(x,z,radius));
   }
@@ -501,7 +515,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
       const tall = i === 0 ? 1.12 : .96;
       branches.push([x + Math.cos(a)*s*distance, y + (i === 0 ? 2.86 : 1.89 + vary()*.73)*s, z + Math.sin(a)*s*distance, (1.0 + vary()*.27)*s, tall*s, (1.04 + vary()*.26)*s, treeGreens[Math.floor(vary()*treeGreens.length)], a]);
     }
-    if (nearTravelSurface(x,z,s*.29)) return;
+    if (withinCabinLot(x,z,s+.36) || nearTravelSurface(x,z,s*.29)) return;
     trunks.push([x, y, z, s, s, s, '#877457', seed]);
     trees.push(...branches);
     obstacles.push({ x, z, radius: Math.max(.24, .24*s) });
@@ -520,7 +534,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     const z = -28 + random() * 20;
     const isGrove = x < -4 && z < -9;
     const isNorthernRidge = z < -16 && x > -4;
-    if (!(isGrove || isNorthernRidge) || townShoreRadius(x,z)>.825 || nearPath(x,z,.6,townPaths) || townPoints.some(p=>Math.hypot(p.x-x,p.z-z)<1.5) || obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<1.22+(o.hx||0))) continue;
+    if (!(isGrove || isNorthernRidge) || townShoreRadius(x,z)>.825 || nearPath(x,z,.6,townPaths) || townPoints.some(p=>Math.hypot(p.x-x,p.z-z)<1.5) || obstacles.some(o=>o!==cabinObstacle&&Math.hypot(o.x-x,o.z-z)<1.22+(o.hx||0))) continue;
     growTree(x, z, .78 + random() * .62, random() * PI2);
   }
   for (let i = 0; i < 1880; i++) {
@@ -555,7 +569,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   function growRock(x,z,s,i,variation) {
     const height = s*(.30+variation()*.7);
     const angle = variation()*PI2;
-    if (nearTravelSurface(x,z,s*1.30)) return;
+    if (withinCabinLot(x,z,s*.9) || nearTravelSurface(x,z,s*1.30)) return;
     const rock=[x,ground(x,z)+s*.10,z,s,height,s*.89,['#babab0','#9aab9e','#bdac99','#a7a7a6'][i%4],angle];
     rocks.push(rock);
     collision.add(box(x,z,s*.87,s*.75,rock[7]),WALK);
@@ -567,7 +581,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     const ext = coreCoastMultiplier(ang)*side;
     const x = -3 + Math.cos(ang)*ext*28;
     const z = -5 + Math.sin(ang)*ext*27;
-    if (nearPath(x,z,.02,townPaths) || onPier(x,z) || townPoints.some(p=>Math.hypot(p.x-x,p.z-z)<1.1)) continue;
+    if (nearPath(x,z,.02,townPaths) || onPier(x,z) || townPoints.some(p=>p.type!=='home'&&Math.hypot(p.x-x,p.z-z)<1.1)) continue;
     growRock(x,z,.12+random()*.44,i,random);
   }
   // Preserve the established scenery seed sequence after removing decorative path stones.
@@ -846,9 +860,10 @@ export function createWorld(canvas, reportProgress = () => {}) {
 
   function boatOptions(tide, heading) {
     const shore = tide === 'high' ? .961 : 1.018;
+    const { minX,maxX,minZ,maxZ }=mapData.bounds;
     return { layer: BOAT, body: hullBody(heading),
       boundary: (x,z,radius) => Math.max((shore-shoreRadius(x,z))*26+radius,
-        x+radius-64,-x+radius-147,-z+radius-176,z+radius-53) };
+        x+radius-maxX,minX-x+radius,minZ-z+radius,z+radius-maxZ) };
   }
 
   function petOptions(tide, cat, actors, heading = cat.root.rotation.y) {
@@ -903,6 +918,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     camera.updateProjectionMatrix();
   }
   const currentLook = new THREE.Vector3();
+  const playerMapPose = { x:0, z:0, heading:Math.PI };
   let started = false;
   let lastBoat = false;
   let elapsed = 0;
@@ -972,6 +988,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     player.rotation.y = avatarHeading;
     player.visible = !arriving;
     const playerState = !moving || sailing ? 'idle' : frame.running ? 'run' : 'walk';
+    playerModel.setOutfit(frame.outfit);
     if (contest) {
       const { x:stageX,z:stageZ,heading } = stagePerformanceSpot;
       player.position.set(stageX,walkHeight(stageX,stageZ),stageZ);
@@ -980,6 +997,9 @@ export function createWorld(canvas, reportProgress = () => {}) {
     } else {
       animateModel(playerModel, playerBlend, playerState, dt, elapsed, sailing);
     }
+    playerMapPose.x = player.position.x;
+    playerMapPose.z = player.position.z;
+    playerMapPose.heading = player.rotation.y;
     const yaw = frame.camera?.yaw ?? 0;
     const pitch = THREE.MathUtils.clamp(frame.camera?.pitch ?? .46, .18, Math.PI / 2);
     const cameraSin = Math.sin(yaw);
@@ -1118,5 +1138,5 @@ export function createWorld(canvas, reportProgress = () => {}) {
   reportProgress(.88, '角色与场景光线已就绪');
   resize();
   const trails=paths.map(({samples})=>samples.filter((_,i)=>i%3===0||i===samples.length-1).map(({x,z})=>[x,z]));
-  return {points,inCoop,inPasture,inSports,orchardRegion,landOutline,mapData:{...mapData,trails},update,move,resize,soundSources:highlands.soundSources};
+  return {points,inCoop,inPasture,inSports,orchardRegion,landOutline,mapData:{...mapData,trails},playerMapPose,update,move,resize,soundSources:highlands.soundSources};
 }

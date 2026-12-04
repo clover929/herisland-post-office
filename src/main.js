@@ -1,5 +1,5 @@
 import { createWorld } from './world.js';
-import { createIslandMap } from './island-map.js';
+import { createIslandMap, REGION_NAMES } from './island-map.js';
 import { connectArrival } from './arrival.js';
 import { connectGameSound } from './game-sound.js';
 import { connectRestaurant } from './restaurant.js';
@@ -7,6 +7,7 @@ import { connectHobbies, hobbySummary } from './hobbies.js';
 import { connectHobbyContests, contestsJob } from './hobby-contests.js';
 import { connectOutdoorSession } from './outdoor-session.js';
 import { connectDiary } from './diary.js';
+import { connectCabin } from './cabin.js';
 import { OUTDOORS, outdoorProgress, outdoorConversation, chooseTraining, takeLesson } from './outdoors.js';
 import { rollRanchDay, visitCoop, ranchStatus, ranchTrades, runRanchAction } from './ranch.js';
 import { HALL_PROFILES, fameLetter } from './hall-of-fame.js';
@@ -33,8 +34,12 @@ const hobbies = connectHobbies(state, modals);
 const outdoor = connectOutdoorSession(state, modals);
 const contests = connectHobbyContests(state, modals);
 const sound = connectGameSound();
+const cabin = connectCabin($('cabin'), state, () => {
+  frame.outfit = state.cabin.outfit;
+  return persist();
+});
 const diaryDialog = $('diary');
-const diary = connectDiary({ dialog: diaryDialog, getDay: () => state.day });
+const diary = connectDiary({ dialog: diaryDialog, getDay: () => state.day, getJournalContent: journalContent });
 const arrival = connectArrival({
   hasSave: Boolean(state.position),
   prepareWorld: runWorld,
@@ -45,7 +50,7 @@ const arrival = connectArrival({
   },
   entered() { if (contestsJob(state)) contests.open(); },
 });
-const activityOpen = () => arrival.active || diaryDialog.open || restaurant.dialog.open || hobbies.dialog.open || outdoor.dialog.open || contests.dialog.open;
+const activityOpen = () => arrival.active || diaryDialog.open || cabin.dialog.open || restaurant.dialog.open || hobbies.dialog.open || outdoor.dialog.open || contests.dialog.open;
 const frame = {
   x: Number.isFinite(state.position?.x) ? state.position.x : 0,
   z: Number.isFinite(state.position?.z) ? state.position.z : 7,
@@ -53,6 +58,7 @@ const frame = {
   moving: false,
   running: false,
   sailing: state.position?.sailing === true,
+  outfit: state.cabin.outfit,
   camera: { yaw: 0, pitch: .40 },
   phase: state.phase,
   weather: state.forecast.weather,
@@ -105,7 +111,7 @@ function text(value) {
 
 function persist() {
   state.position = { x: frame.x, z: frame.z, sailing: frame.sailing, heading: frame.heading };
-  saveGame(state);
+  return saveGame(state);
 }
 
 function syncState() {
@@ -171,7 +177,7 @@ function updateHud() {
 }
 
 const pointRadius = { post: 6.2, shop: 4.3, dock: 5, forage: 2.65, fish: 5.15, npc: 3.25,
-  ranch: 3.25, coop: 3.25, chicken: 1.68, herd: 2.5, hobbies: 3.25 };
+  ranch: 3.25, coop: 3.25, chicken: 1.68, herd: 2.5, hobbies: 3.25, home: 2.75 };
 const rangeFor = (point) => point.radius ?? pointRadius[point.type];
 const pointDistance = (point) => Math.hypot(frame.x - point.x, frame.z - point.z);
 
@@ -212,39 +218,51 @@ function nearbyPoint() {
 }
 
 function region() {
-  const { x, z, sailing } = frame;
-  if (sailing) return { title: '环岛海域', location: '帆船上' };
-  if (x > 12 && z > 4) return { title: '东岸港口', location: '港口' };
-  if (world?.inCoop(x, z)) return { title: '杉杉的鸡舍', location: '鸡舍院里' };
-  const nearbyHobby = world?.points.find((point) => point.type === 'hobbies' && pointDistance(point) < 2.8);
-  if (nearbyHobby) return { title: '潮汐镇', location: nearbyHobby.name };
+  const { x, z } = world?.playerMapPose ?? frame;
+  const place = (kind, location) => ({ title: REGION_NAMES[kind], location });
+  const distance = (point) => Math.hypot(x - point.x, z - point.z);
+  if (frame.sailing) return place('sea', '帆船上');
+  const nearHome = world?.points.find((point) => point.type === 'home' && distance(point) < 3.2);
+  if (nearHome) return place('town', nearHome.name);
+  if (x > 12 && z > 4) return place('harbor', '港口');
+  if (world?.inCoop(x, z)) return place('ranch', '杉杉的鸡舍');
+  const nearbyHobby = world?.points.find((point) => point.type === 'hobbies' && distance(point) < 2.8);
+  if (nearbyHobby) return place('town', nearbyHobby.name);
   const orchard = world?.orchardRegion?.(x, z);
-  if (orchard) return { title: '高坡果园', location: orchard };
-  if (world?.inPasture(x, z)) return { title: '高地牧场', location: '羊群草场' };
-  const ranchHouse = world?.points.find((point) => point.type === 'ranch' && pointDistance(point) < 5);
-  if (ranchHouse) return { title: '高地牧场', location: '牧羊人小屋旁' };
+  if (orchard) return place('orchard', orchard);
+  if (world?.inPasture(x, z)) return place('ranch', '羊群草场');
+  const ranchHouse = world?.points.find((point) => point.type === 'ranch' && distance(point) < 5);
+  if (ranchHouse) return place('ranch', '牧羊人小屋旁');
   if (world?.inSports?.(x, z)) {
     const stage = world.points.find((point) => point.type === 'contest');
-    return { title: '运动平原', location: stage && pointDistance(stage) < 5 ? '露天舞台前' : '青松山北侧' };
+    return place('sports', stage && distance(stage) < 5 ? '露天舞台前' : '青松山北侧');
   }
-  if (z < -59) return { title: '青松山', location: '山地步道' };
-  if (x < -5 && z > 11) return { title: '拾贝沙滩', location: '沙滩' };
-  if (z < -37 && x < -38) return { title: '听风崖', location: '西岸海崖' };
-  if (z < -46 && x < -25) return { title: '西北丘陵', location: '丘陵步道' };
-  if (x < -25 && Math.hypot(x + 31, z + 43) < 7) return { title: '风帘瀑布', location: '瀑布旁' };
-  if (x < -11 && Math.hypot(x + 20, z + 41) < 15) return { title: '静水湖', location: '湖畔' };
-  if (x >= -11 && z < -30) return { title: '芦苇河', location: '河畔' };
-  if (z < -21 && z > -31 && x > -19 && x < -5) return { title: '湖边菜园', location: '菜园旁' };
-  if (z < -8 && x < -5) return { title: '风吹森林', location: '森林' };
-  if (x < -8 && z < 5) return { title: '潮汐镇', location: '商店旁' };
-  return { title: '潮汐镇', location: Math.hypot(x, z - 1) < 8 ? '邮局旁' : '小镇' };
+  if (z < -59) return place('mountain', '山地步道');
+  if (x < -5 && z > 11) return place('beach', '沙滩');
+  if (z < -37 && x < -38) return place('cliff', '西岸海崖');
+  if (z < -46 && x < -25) return place('hill', '丘陵步道');
+  if (x < -25 && Math.hypot(x + 31, z + 43) < 7) return place('waterfall', '瀑布旁');
+  if (x < -11 && Math.hypot(x + 20, z + 41) < 15) return place('lake', '湖畔');
+  if (x >= -11 && z < -30) return place('river', '河畔');
+  if (z < -21 && z > -31 && x > -19 && x < -5) return place('garden', '菜园旁');
+  if (z < -8 && x < -5) return place('forest', '森林');
+  if (x < -8 && z < 5) return place('town', '商店旁');
+  return place('town', Math.hypot(x, z - 1) < 8 ? '邮局旁' : '小镇');
+}
+
+function updateRegionLabels() {
+  const area = region();
+  for (const [id, label] of [
+    ['region-heading', area.title],
+    ['region-name', area.location === '邮局旁' ? '岛屿邮局' : area.location],
+    ['map-location', `你在${area.title}`],
+  ]) {
+    const node = $(id);
+    if (node.textContent !== label) node.textContent = label;
+  }
 }
 
 function updateLocation() {
-  const area = region();
-  $('region-heading').textContent = area.title;
-  $('region-name').textContent = area.location === '邮局旁' ? '岛屿邮局' : area.location;
-  $('map-location').textContent = '你在' + area.location;
   activePoint = nearbyPoint();
   $('interact').hidden = !activePoint;
   if (activePoint) {
@@ -273,13 +291,23 @@ function updateActivityGuides() {
     const ready = target && distance <= rangeFor(target);
     $('sailing-fish').disabled = !ready;
     $('sailing-course').textContent = target ?
-      (ready ? target.name + ' · 可以抛竿' : '驶向小地图的' + target.name + ' · ' + Math.ceil(distance) + ' 米') :
+      (ready ? target.name + ' · 可以抛竿' : `向${bearingTo(target)}驶往${target.name} · ${Math.ceil(distance)} 米`) :
       '今日海上钓点已钓完，可回码头。';
   }
   const next = frame.herding && world?.points.find(({ id }) => id === frame.herding.nextId);
   const herd = $('herding-guide');
   herd.hidden = !next;
-  if (next) herd.textContent = '放牧 ' + frame.herding.completed + ' / 3 · 下一站 ' + next.name;
+  if (next) {
+    const distance = pointDistance(next);
+    const guidance = distance <= rangeFor(next) ? '' : ` · ${bearingTo(next)} ${Math.ceil(distance)} 米`;
+    herd.textContent = `放牧 ${frame.herding.completed} / 3 · 下一站 ${next.name}${guidance}`;
+  }
+}
+
+function bearingTo(target) {
+  const directions = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+  const angle = Math.atan2(target.x - frame.x, frame.z - target.z);
+  return directions[(Math.round(angle * 4 / Math.PI) + 8) % 8];
 }
 
 function updateLakeFishing(now = Date.now()) {
@@ -345,19 +373,18 @@ function bagContent() {
     (prepared || '<p class="empty-note">可以在邮局厨房备菜。</p>') + '</div>';
 }
 
-function journalContent() {
-  const navigation = tabs([['stories', '见闻'], ['ranch', '牧场与鸡舍'], ['training', '户外与兴趣']], panelTab);
-  if (panelTab === 'ranch') {
+function journalContent(tab) {
+  if (tab === 'ranch') {
     const ranch = ranchStatus(state);
     const last = ranch.lastCoopDay === null ? '还没去过鸡舍' : '上次到访第 ' + ranch.lastCoopDay + ' 天';
-    return navigation + '<div class="rows">' +
+    return '<div class="rows">' +
       row('牧场经验', '已放牧 ' + ranch.flocks + ' 次 · 收集鸡蛋 ' + ranch.eggs + ' 枚 · 结算鸡 ' + ranch.chickens + ' 只',
         quantity(ranch.experience)) +
       row('鸡舍内移速 +' + ranch.bonus + '%', last + '。每次实践 +5%，最多 +50%。每连续两整天缺席扣 10%。', '') +
       row('今日放牧', ranch.tending ? '已走过 ' + ranch.stops + ' / 3 处标记' :
         ranch.stops === ranch.totalStops ? '羊群已回圈' : '可以找牧羊人阿禾带羊出发', '') + '</div>';
   }
-  if (panelTab === 'training') {
+  if (tab === 'training') {
     const programs = Object.entries(OUTDOORS).map(([id, course]) => {
       const progress = outdoorProgress(state, id);
       const streak = progress.day >= state.day - 1 ? progress.streak : 0;
@@ -366,17 +393,17 @@ function journalContent() {
     });
     const interests = hobbySummary(state).filter(({ progress }) => progress > 0)
       .map(({ name, progress, metProfessor }) => row(name, progress + ' / 100 经验' + (metProfessor ? ' · 已与教授交流' : ''), ''));
-    return navigation + '<div class="rows">' + [...programs, ...interests].join('') + '</div>';
+    return '<div class="rows">' + [...programs, ...interests].join('') + '</div>';
   }
   if (!state.journal.length && !state.lastDay) {
-    return navigation + '<p class="empty-note">在岛上和海上遇见的故事，以及最近一天的经营记录，会留在这里。</p>';
+    return '<p class="empty-note">在岛上和海上遇见的故事，以及最近一天的经营记录，会留在这里。</p>';
   }
   const stories = state.journal.slice().reverse().map((entry) =>
-    '<article class="letter-paper"><div class="journal-day">第 ' + entry.day + ' 天 · ' + text(entry.category || '海上发现') + '</div><h3>' +
+    '<article class="letter-paper"><div class="journal-day">第 ' + text(entry.day) + ' 天 · ' + text(entry.category || '海上发现') + '</div><h3>' +
     text(entry.title) + '</h3><p>' + text(entry.body) + '</p></article>').join('');
   const past = state.lastDay ? '<h3 class="section-caption">最近一天</h3><p>' +
     text(daySummary(state.lastDay)) + '</p>' : '';
-  return navigation + stories + past;
+  return stories + past;
 }
 
 function shopContent() {
@@ -540,8 +567,8 @@ function coopContent() {
 
 function renderPanel() {
   const titles = {
-    bag: ['随身物品', '背包'], journal: ['岛上见闻', '手记'], shop: ['潮汐镇', '岛上商店'],
-    post: ['潮汐镇', '岛屿邮局'], dock: ['东岸港口', '码头帆船'],
+    bag: ['随身物品', '背包'], shop: [REGION_NAMES.town, '岛上商店'],
+    post: [REGION_NAMES.town, '岛屿邮局'], dock: [REGION_NAMES.harbor, '码头帆船'],
     day: ['第 ' + state.day + ' 天', '今天收工'], story: ['海上发现', latestStory?.title || '海上发现'],
     npc: [region().title, speakingWith?.name || '岛民'],
     ranch: ['高地牧场', speakingWith?.name || '牧羊人小屋'],
@@ -563,7 +590,7 @@ function renderPanel() {
   const story = () => '<div class="letter-paper"><p>' + text(latestStory?.body) +
     '</p></div><div class="panel-bottom-buttons">' + button('收进手记', 'close', '', true) + '</div>';
   panelBody.innerHTML = {
-    bag: bagContent, journal: journalContent, shop: shopContent, post, dock, day, story,
+    bag: bagContent, shop: shopContent, post, dock, day, story,
     npc: npcContent, ranch: ranchContent, coop: coopContent,
   }[panelType]();
   if (previousButton?.action) {
@@ -604,6 +631,10 @@ function apply(result, insidePanel = false) {
 function interact(point = nearbyPoint()) {
   if (dialog.open || activityOpen() || !point) return;
   switch (point.type) {
+    case 'home':
+      keys.clear();
+      cabin.open(document.activeElement);
+      break;
     case 'post':
       openPanel('post', { morning: 'kitchen', afternoon: 'mail', evening: 'dinner' }[state.phase]);
       break;
@@ -682,7 +713,7 @@ function boardBoat() {
   frame.heading = frame.sailing ? Math.PI / 2 : -Math.PI / 2;
   dialog.close();
   syncState();
-  toast(frame.sailing ? '沿小地图驶向海上浮标。近了可按 E 或点「抛竿海钓」。' : '帆船已停在港口。');
+  toast(frame.sailing ? '按航向提示驶往浮标。靠近后按 E 或点「抛竿海钓」。' : '帆船已停在港口。');
 }
 
 $('forecast-tabs').addEventListener('click', (event) => {
@@ -693,7 +724,6 @@ $('forecast-tabs').addEventListener('click', (event) => {
   }
 });
 $('bag-button').addEventListener('click', () => openPanel('bag'));
-$('journal-button').addEventListener('click', () => openPanel('journal', 'stories'));
 $('diary-button').addEventListener('click', (event) => {
   keys.clear();
   diary.open(event.currentTarget);
@@ -905,11 +935,12 @@ function runWorld(reportProgress) {
   syncHerd();
   islandMap = createIslandMap(mapCanvas, world);
   updateLakeFishing();
-  islandMap.draw(frame, state.used);
   world.update(frame);
+  updateRegionLabels();
+  islandMap.draw(frame);
   reportProgress(.97, '岛屿画面已绘制');
   let previous = performance.now();
-  let paintMap = -100;
+  let lastLocationUpdate = -100;
   let lastSave = previous;
   let previousArrival = false;
   function loop(now) {
@@ -933,14 +964,16 @@ function runWorld(reportProgress) {
     const contestTime = Date.now();
     frame.contest = contests.stageFrame(contestTime);
     if (!activityOpen() || contests.dialog.open) world.update(frame);
+    updateRegionLabels();
+    islandMap.draw(frame);
     restaurant.render(now);
     hobbies.render(now);
     outdoor.render(now);
+    cabin.render(now);
     contests.render(contestTime);
-    if (now - paintMap >= 95) {
+    if (now - lastLocationUpdate >= 95) {
       updateLocation();
-      islandMap.draw(frame, state.used);
-      paintMap = now;
+      lastLocationUpdate = now;
     }
     if (frame.moving && now - lastSave >= 2000) {
       persist();
