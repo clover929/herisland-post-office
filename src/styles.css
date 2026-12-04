@@ -142,6 +142,24 @@ kbd { padding: 2px 5px; display: inline-grid; place-items: center; font-family: 
   .controls { padding-inline: 15px; }
   .interact { bottom: 13px; }
 }
+@media (max-width: 700px) {
+  .topbar { grid-template-columns: minmax(0, 1fr) max-content max-content; padding-inline: 9px; gap: 6px; }
+  .brand { gap: 6px; }
+  .brand-text { min-width: 0; overflow: hidden; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-mark .icon { width: 25px; height: 25px; }
+  .brand-text strong { font-size: 1.35rem; }
+  .day-clock { padding-inline: 8px; gap: 5px; }
+  .top-actions { gap: 4px; }
+  .balance { gap: 2px; margin-right: 1px; }
+  .toolbar-button { padding-inline: 6px; gap: 4px; }
+  .toolbar-button .icon { width: 15px; height: 15px; }
+}
+@media (max-width: 600px) {
+  .topbar .brand-mark { width: 26px; height: 26px; }
+  .topbar .brand-mark .icon { width: 22px; height: 22px; }
+  .topbar .brand-text { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 @media (max-height: 660px) {
   .topbar { height: 58px; flex-basis: 58px; }
   .controls { height: 38px; flex-basis: 38px; }

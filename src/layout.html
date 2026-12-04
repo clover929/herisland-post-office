@@ -8,6 +8,7 @@
   <title>HerIsland · 岛屿邮局</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./arrival.css">
+  <link rel="stylesheet" href="./diary.css">
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,6 +21,7 @@
     <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 15c-2.5-1.8-2-4.4.1-5.7 2.7-1.7 5.5-.4 5.9 1.6.4 2.6-2.3 3.5-3.1 2.2-.6-.9.1-1.7.7-1.7"/></symbol>
     <symbol id="i-bag" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 1 1 6 0v2m-6 9h6m-8-4h10"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M18 3H7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h12V4a1 1 0 0 0-1-1ZM5 19a2 2 0 0 0 2 2h12m-9-12h5m-5 4h4"/></symbol>
+    <symbol id="i-diary" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 3v18m6-4v-5m0 2c-2.6-.4-3.5-2-3.5-4 2.4.3 3.5 1.6 3.5 4Zm0-2c2.4-.5 3.2-2 3.2-3.8-2.2.3-3.2 1.7-3.2 3.8Z"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10a7 7 0 1 0-14 0c0 5 7 10 7 10s7-5 7-10Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c-3-8 2-14 14-14 0 11-5 16-13 13m-2 3 10-10"/></symbol>
@@ -76,11 +78,12 @@
       <button type="button" class="toolbar-button game-sound" data-game-sound aria-label="关闭游戏声音" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>声音</span></button>
       <button type="button" class="toolbar-button" id="bag-button"><svg class="icon"><use href="#i-bag"/></svg><span>背包</span></button>
       <button type="button" class="toolbar-button" id="journal-button"><svg class="icon"><use href="#i-book"/></svg><span>手记</span></button>
+      <button type="button" class="toolbar-button" id="diary-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-diary"/></svg><span>她想日记</span></button>
     </nav>
   </header>
 
   <main class="game-stage" id="stage" aria-label="HerIsland 3D 游戏场景">
-    <canvas id="world" aria-label="游戏画面，使用 WASD 移动，按住 Shift 跑步"></canvas>
+    <canvas id="world" aria-label="游戏画面。使用 WASD 移动，按住 Shift 跑步，向下拖动可从头顶俯视主角"></canvas>
     <div class="stage-shading"></div>
     <section class="scene-title" aria-label="当前位置">
       <div class="scene-tag"><svg class="icon"><use href="#i-pin"/></svg><span id="region-name">岛屿邮局</span></div>
@@ -129,7 +132,7 @@
   </main>
 
   <footer class="controls">
-    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>行走</small></span><span><kbd>Shift</kbd><small>跑步</small></span><span><kbd>E</kbd><small>互动</small></span><span><kbd>拖动鼠标</kbd><small>转动视角</small></span></div>
+    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>行走</small></span><span><kbd>Shift</kbd><small>跑步</small></span><span><kbd>E</kbd><small>互动</small></span><span><kbd>拖动鼠标</kbd><small>旋转、俯视</small></span></div>
     <div class="prototype-label"><span></span>油画场景</div>
   </footer>
   </div>
@@ -174,6 +177,7 @@
       <footer class="outdoor-caption"><p id="outdoor-guidance"></p><strong id="outdoor-progress" aria-live="polite"></strong></footer>
     </div>
   </dialog>
+  <dialog class="diary" id="diary" aria-labelledby="diary-title"></dialog>
   <noscript>请在支持 JavaScript 的桌面浏览器中打开 HerIsland。</noscript>
   <script type="module" src="./main.js"></script>
 </body>

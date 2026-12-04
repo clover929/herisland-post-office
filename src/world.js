@@ -10,7 +10,7 @@ import { buildOrchard, inPasture, orchardPaths, orchardPoints, orchardRegion, ou
 import { orchardGrowth } from './orchard-growth.js';
 import { buildSports, sportsWalkHeight, stageContestPoint, stagePerformanceSpot } from './sports.js';
 import { gradedGround, gradingTrails, inSports, isGradedWalkway, sportsApproach } from './terrain-works.js';
-import { buildUplands, coastMultiplier, coreCoastMultiplier, highlandCoast, highlandGround, islandCoast, landOutline, mapData, raisedTrail, uplandBoundary, uplandCoast, uplandCoastMultiplier, uplandGround, uplandPoints, uplandWet } from './uplands.js';
+import { buildUplands, coastMultiplier, coreCoastMultiplier, highlandCoast, highlandGround, islandCoast, landOutline, mapData, nearTrailBridge, raisedTrail, uplandBoundary, uplandCoast, uplandCoastMultiplier, uplandGround, uplandPoints, uplandWet } from './uplands.js';
 import { buildHighlands, buildHobbyWorkshop, highlandPaths, highlandPoints, hobbyPath, inCoop } from './highlands.js';
 
 const townPoints = [
@@ -65,8 +65,8 @@ function ground(x, z) {
   const highlands=highlandGround(x,z,established,r,highlandRadius);
   return gradedGround(x,z,outskirtsGround(x,z,highlands,highlandRadius,shoreRadius(x,z)),uplandWet);
 }
-function onPier(x, z) {
-  return x > 17.2 && x < 24 && z > 8.9 && z < 11.25;
+function onPier(x, z, margin = 0) {
+  return x > 17.2-margin && x < 24+margin && z > 8.9-margin && z < 11.25+margin;
 }
 function walkHeight(x, z) {
   const land = ground(x, z);
@@ -253,7 +253,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     paths.push({ width, samples: curve.getSpacedPoints(sampleCount), randomize });
   }
   path([[-8, 18], [-4, 14], [-1, 10.8], [0, 7], [0, 3], [0, -.9]], 3.7, '#dec9a4');
-  path([[20.3,10],[15,8.9],[10,7.1],[6.1,4.32],[1.0,3.2],[-3.4,3.08],[-7.15,2.65],
+  path([[20.3,10],[18,9.83],[15,8.9],[10,7.1],[6.1,4.32],[1.0,3.2],[-3.4,3.08],[-7.15,2.65],
     [-10.25,1.95],[-12.02,.39],[-12.74,-1.56],[-12.98,-3.18],[-12.6,-4.55]], 2.7, '#d9c4a5');
   path([[-12.98,-3.18],[-15.07,-3.17],[-16.38,-4.65],[-17.07,-7.09],[-16.88,-9.26],
     [-15.7,-12.1],[-13,-15.7],[-10,-18.5],[-6,-22]], 1.56, '#c7bb91');
@@ -264,7 +264,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   const townPaths = paths.filter(pathway=>pathway.randomize===random);
   path([[-6,-22],[-9.0,-25.35],[-12.6,-27.5],[-15.4,-29.8],[-18.1,-32.2],[-20.9,-34.0]],1.8,'#d3bb99',uplandRandom);
   path([[-15.4,-29.8],[-19.8,-28.7],[-25.0,-31.5],[-32.0,-35.1]],1.55,'#cab795',uplandRandom);
-  path([[-9.0,-25.35],[-7.1,-29.0],[-5.9,-32.0],[-4.55,-34.4],[-1.42,-33.24],[.25,-32.8]],1.42,'#c9bb96',uplandRandom);
+  path([[-9.0,-25.35],[-7.1,-29.0],[-5.9,-32.0],[-4.55,-34.4],[-1.42,-32.18],[.25,-32.1],[.25,-32.8]],1.42,'#c9bb96',uplandRandom);
   path([[.25,-39.24],[-2.55,-40.48],[-6.65,-42.44],[-10.60,-45.76],[-16,-49.29],[-22.40,-50.30],[-28.7,-50.45],[-34.4,-50.76]],1.40,'#c8b795',uplandRandom);
   const establishedPaths=paths.slice();
   const sportsPaths = [];
@@ -276,6 +276,13 @@ export function createWorld(canvas, reportProgress = () => {}) {
   for(const trail of orchardPaths)path(trail.points,trail.width,trail.color,orchardRandom);
   function nearPath(x,z,margin=0,routes=paths) {
     return routes.some(({width,samples}) => samples.some(p=>Math.abs(p.x-x)<width*.5+margin && Math.abs(p.z-z)<width*.5+margin));
+  }
+  function nearTravelSurface(x,z,extent) {
+    const margin = extent + PERSON_RADIUS;
+    return onPier(x,z,margin) || nearTrailBridge(x,z,margin) || paths.some(({width,samples}) => {
+      const reach = width*.52 + margin;
+      return samples.some(p => (p.x-x)**2 + (p.z-z)**2 < reach*reach);
+    });
   }
   function groundsClear(x,z) {
     return z < -32 && (inSports(x,z) || inCoop(x,z) || (x>-54.46 && x<-42.56 && z>-67.42 && z<-56.36) || isGradedWalkway(x,z,.53));
@@ -473,22 +480,30 @@ export function createWorld(canvas, reportProgress = () => {}) {
   const trunks = [];
   const grassDabs = [];
   const sandDabs = [];
-  const pathDabs = [];
   const blossoms = [];
   const centers = [];
   const stems = [];
   const treeGreens = ['#748d69', '#94a77a', '#789580', '#648678', '#aaa778', '#90a176'];
   const dabGreens = ['#9db485', '#b2af7e', '#819c80', '#bfbb8d', '#9da38c', '#788e7f', '#a4af83'];
+  function growShrub(shrub, radius) {
+    const [x,,z,scale] = shrub;
+    if (nearTravelSurface(x,z,scale*1.15)) return;
+    clusters.push(shrub);
+    collision.add(disk(x,z,radius));
+  }
   function growTree(x, z, scale, seed, vary = random) {
     const y = ground(x, z);
     const s = scale;
-    trunks.push([x, y, z, s, s, s, '#877457', seed]);
+    const branches = [];
     for (let i = 0; i < 5; i++) {
       const a = i * 2.399 + seed;
       const distance = i === 0 ? 0 : .55 + vary() * .29;
       const tall = i === 0 ? 1.12 : .96;
-      trees.push([x + Math.cos(a)*s*distance, y + (i === 0 ? 2.86 : 1.89 + vary()*.73)*s, z + Math.sin(a)*s*distance, (1.0 + vary()*.27)*s, tall*s, (1.04 + vary()*.26)*s, treeGreens[Math.floor(vary()*treeGreens.length)], a]);
+      branches.push([x + Math.cos(a)*s*distance, y + (i === 0 ? 2.86 : 1.89 + vary()*.73)*s, z + Math.sin(a)*s*distance, (1.0 + vary()*.27)*s, tall*s, (1.04 + vary()*.26)*s, treeGreens[Math.floor(vary()*treeGreens.length)], a]);
     }
+    if (nearTravelSurface(x,z,s*.29)) return;
+    trunks.push([x, y, z, s, s, s, '#877457', seed]);
+    trees.push(...branches);
     obstacles.push({ x, z, radius: Math.max(.24, .24*s) });
     collision.add(disk(x,z,.228*s));
     collision.add(disk(x + Math.cos(seed) * .045*s,z - Math.sin(seed)*.045*s,.202*s),PERSON);
@@ -519,8 +534,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     dabs.push([x, ground(x,z)+.031, z, .15+random()*.65, .024+random()*.032, .04+random()*.21, hue, (random()-.5)*.77]);
     if (!isSand && random() < .073) {
       const size = .10 + random()*.21;
-      clusters.push([x, ground(x,z)+size*.76,z, size*.99,size,size*.75,treeGreens[Math.floor(random()*treeGreens.length)],random()*PI2]);
-      collision.add(disk(x,z,size*.87));
+      growShrub([x, ground(x,z)+size*.76,z, size*.99,size,size*.75,treeGreens[Math.floor(random()*treeGreens.length)],random()*PI2],size*.87);
     }
   }
   for (let i = 0; i < 180; i++) {
@@ -539,7 +553,10 @@ export function createWorld(canvas, reportProgress = () => {}) {
     }
   }
   function growRock(x,z,s,i,variation) {
-    const rock=[x,ground(x,z)+s*.10,z,s,s*(.30+variation()*.7),s*.89,['#babab0','#9aab9e','#bdac99','#a7a7a6'][i%4],variation()*PI2];
+    const height = s*(.30+variation()*.7);
+    const angle = variation()*PI2;
+    if (nearTravelSurface(x,z,s*1.30)) return;
+    const rock=[x,ground(x,z)+s*.10,z,s,height,s*.89,['#babab0','#9aab9e','#bdac99','#a7a7a6'][i%4],angle];
     rocks.push(rock);
     collision.add(box(x,z,s*.87,s*.75,rock[7]),WALK);
     collision.add(box(x,z,s*.78,s*.7,rock[7]),BOAT,() => rock[1]+rock[4]*.65 > waterline-.18);
@@ -553,12 +570,10 @@ export function createWorld(canvas, reportProgress = () => {}) {
     if (nearPath(x,z,.02,townPaths) || onPier(x,z) || townPoints.some(p=>Math.hypot(p.x-x,p.z-z)<1.1)) continue;
     growRock(x,z,.12+random()*.44,i,random);
   }
+  // Preserve the established scenery seed sequence after removing decorative path stones.
   for (const { samples,randomize:vary } of paths) {
-    for (const p of samples) {
-      if (vary() < .45) continue;
-      const px = p.x + (vary()-.5)*1.4;
-      const pz = p.z + vary()*.23;
-      pathDabs.push([px,ground(px,pz)+.051,pz, .08+vary()*.24, .036, .036+vary()*.095, vary()>.55?'#bbac8d':'#e9d3b3',vary()*3]);
+    for (let i=0;i<samples.length;i++) {
+      if (vary() >= .45) for (let draw=0;draw<6;draw++) vary();
     }
   }
   for(let i=0;i<850;i++) {
@@ -570,8 +585,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     grassDabs.push([x,y+.045,z,length,.027,.08+uplandRandom()*.14,dabGreens[i%7],uplandRandom()*2.7]);
     if(i%11===1 && !establishedClearings.some(p=>Math.hypot(x-p.x,z-p.z)<1.06)) {
       const s=.14+uplandRandom()*.22;
-      clusters.push([x,y+s*.70,z,s,s,s*.72,treeGreens[i%6],uplandRandom()*3]);
-      collision.add(disk(x,z,s*.85));
+      growShrub([x,y+s*.70,z,s,s,s*.72,treeGreens[i%6],uplandRandom()*3],s*.85);
     }
     if(i%7===0 && (x<-14||z<-39) && y<4.8 && !uplandWet(x,z,1.10) && !nearPath(x,z,.65,establishedPaths) &&
       !obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<1.78) && !establishedClearings.some(p=>Math.hypot(x-p.x,z-p.z)<1.75)) {
@@ -597,8 +611,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
       growRock(x,z,.14+ridgeRandom()*.46,i,ridgeRandom);
     } else if(i%13===0) {
       const sz=.12+ridgeRandom()*.20;
-      clusters.push([x,y+sz*.68,z,sz,sz,sz*.78,treeGreens[i%6],ridgeRandom()*PI2]);
-      collision.add(disk(x,z,sz*.82));
+      growShrub([x,y+sz*.68,z,sz,sz,sz*.78,treeGreens[i%6],ridgeRandom()*PI2],sz*.82);
     }
   }
   for(let i=0;i<3000;i++) {
@@ -613,8 +626,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
       growRock(x,z,.14+orchardRandom()*.54,i,orchardRandom);
     } else if(i%14===1) {
       const s=.13+orchardRandom()*.22;
-      clusters.push([x,y+s*.65,z,s,s,s*.74,treeGreens[i%6],orchardRandom()*3]);
-      collision.add(disk(x,z,s*.84));
+      growShrub([x,y+s*.65,z,s,s,s*.74,treeGreens[i%6],orchardRandom()*3],s*.84);
     }
   }
   instanceSet(props.canopy, trees, true);
@@ -622,7 +634,6 @@ export function createWorld(canvas, reportProgress = () => {}) {
   instanceSet(props.shrub, clusters, false);
   instanceSet(props.grassStroke, grassDabs, false);
   instanceSet(props.sandStroke, sandDabs, false);
-  instanceSet(props.stone, pathDabs, false);
   instanceSet(props.twigs, stems, false);
   instanceSet(props.bloom, blossoms, false);
   instanceSet(props.bead, centers, false);
@@ -765,7 +776,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   }
   const updateUplands=buildUplands(scene,props,ground,
     (x,z,hx,hz,turn)=>collision.add(box(x,z,hx,hz,turn)),
-    (x,z,radius)=>collision.add(disk(x,z,radius)));
+    (x,z,radius)=>collision.add(disk(x,z,radius)),nearTravelSurface);
   const updateOrchard=buildOrchard({scene,props,ground,solid:(x,z,hx,hz,heading)=>collision.add(box(x,z,hx,hz,heading))});
   const sports=buildSports({scene,props,ground,solid:(x,z,hx,hz,heading)=>collision.add(box(x,z,hx,hz,heading))});
   const highlands=buildHighlands({scene,props,ground,points,
@@ -970,7 +981,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
       animateModel(playerModel, playerBlend, playerState, dt, elapsed, sailing);
     }
     const yaw = frame.camera?.yaw ?? 0;
-    const pitch = THREE.MathUtils.clamp(frame.camera?.pitch ?? .46, .18, .86);
+    const pitch = THREE.MathUtils.clamp(frame.camera?.pitch ?? .46, .18, Math.PI / 2);
     const cameraSin = Math.sin(yaw);
     const cameraCos = Math.cos(yaw);
 
@@ -1060,11 +1071,14 @@ export function createWorld(canvas, reportProgress = () => {}) {
     }
 
     const cameraEase = started && (wasArrival === arriving) ? 1-Math.exp(-dt*6.9) : 1;
-    const back = 8.30 * Math.cos(pitch) + (sailing ? 1.4 : .65);
-    const side = .65;
+    const overhead = ease(.83, Math.PI / 2, pitch);
+    const offset = 1 - overhead;
+    const back = 8.30 * Math.cos(pitch) + (sailing ? 1.4 : .65) * offset;
+    const side = .65 * offset;
+    const lead = 3.16 * offset;
     cameraGoal.set(x+cameraSin*back+cameraCos*side, player.position.y+2.48+Math.sin(pitch)*7.55,z+cameraCos*back-cameraSin*side);
     cameraGoal.y=Math.max(cameraGoal.y,ground(cameraGoal.x,cameraGoal.z)+1.15);
-    lookGoal.set(x-cameraSin*3.16, player.position.y+1.65,z-cameraCos*3.16);
+    lookGoal.set(x-cameraSin*lead, player.position.y+1.65,z-cameraCos*lead);
     // Raise the trailing camera over roofs when the player walks down an alley.
     for (const building of obstacles) {
       if (!building.cameraTop) continue;
@@ -1091,6 +1105,9 @@ export function createWorld(canvas, reportProgress = () => {}) {
     }
     camera.position.lerp(cameraGoal,cameraEase);
     currentLook.lerp(lookGoal,cameraEase);
+    // Let yaw also set the screen's north when the camera points straight down.
+    const topUp = arriving || contest ? 0 : overhead;
+    camera.up.set(-cameraSin*topUp, 1-topUp, -cameraCos*topUp);
     camera.lookAt(currentLook);
     atmosphere.sky.position.copy(camera.position);
     painter.render(scene,camera,{ weather, phase });

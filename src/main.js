@@ -6,6 +6,7 @@ import { connectRestaurant } from './restaurant.js';
 import { connectHobbies, hobbySummary } from './hobbies.js';
 import { connectHobbyContests, contestsJob } from './hobby-contests.js';
 import { connectOutdoorSession } from './outdoor-session.js';
+import { connectDiary } from './diary.js';
 import { OUTDOORS, outdoorProgress, outdoorConversation, chooseTraining, takeLesson } from './outdoors.js';
 import { rollRanchDay, visitCoop, ranchStatus, ranchTrades, runRanchAction } from './ranch.js';
 import { HALL_PROFILES, fameLetter } from './hall-of-fame.js';
@@ -32,6 +33,8 @@ const hobbies = connectHobbies(state, modals);
 const outdoor = connectOutdoorSession(state, modals);
 const contests = connectHobbyContests(state, modals);
 const sound = connectGameSound();
+const diaryDialog = $('diary');
+const diary = connectDiary({ dialog: diaryDialog, getDay: () => state.day });
 const arrival = connectArrival({
   hasSave: Boolean(state.position),
   prepareWorld: runWorld,
@@ -42,7 +45,7 @@ const arrival = connectArrival({
   },
   entered() { if (contestsJob(state)) contests.open(); },
 });
-const activityOpen = () => arrival.active || restaurant.dialog.open || hobbies.dialog.open || outdoor.dialog.open || contests.dialog.open;
+const activityOpen = () => arrival.active || diaryDialog.open || restaurant.dialog.open || hobbies.dialog.open || outdoor.dialog.open || contests.dialog.open;
 const frame = {
   x: Number.isFinite(state.position?.x) ? state.position.x : 0,
   z: Number.isFinite(state.position?.z) ? state.position.z : 7,
@@ -691,6 +694,10 @@ $('forecast-tabs').addEventListener('click', (event) => {
 });
 $('bag-button').addEventListener('click', () => openPanel('bag'));
 $('journal-button').addEventListener('click', () => openPanel('journal', 'stories'));
+$('diary-button').addEventListener('click', (event) => {
+  keys.clear();
+  diary.open(event.currentTarget);
+});
 $('interact').addEventListener('click', () => interact());
 $('sailing-fish').addEventListener('click', () => {
   const target = seaTarget();
@@ -830,6 +837,7 @@ panelBody.addEventListener('click', (event) => {
 
 const runKeys = new Set(['ShiftLeft', 'ShiftRight']);
 const moveKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']);
+
 window.addEventListener('keydown', (event) => {
   if (dialog.open || activityOpen() || event.metaKey || event.ctrlKey || event.altKey) return;
   if (moveKeys.has(event.code)) {
@@ -848,16 +856,19 @@ window.addEventListener('blur', () => keys.clear());
 window.addEventListener('pagehide', () => { if (world) persist(); });
 window.addEventListener('resize', () => world?.resize());
 worldCanvas.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0) return;
-  dragging = { x: event.clientX, y: event.clientY };
+  if (event.button !== 0 || !event.isPrimary) return;
+  dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
   worldCanvas.setPointerCapture(event.pointerId);
   worldCanvas.classList.add('dragging');
 });
 worldCanvas.addEventListener('pointermove', (event) => {
-  if (!dragging) return;
-  frame.camera.yaw -= (event.clientX - dragging.x) * .007;
-  frame.camera.pitch = Math.max(.26, Math.min(.83, frame.camera.pitch + (event.clientY - dragging.y) * .004));
-  dragging = { x: event.clientX, y: event.clientY };
+  if (dragging?.id !== event.pointerId) return;
+  const yaw = (dragging.x - event.clientX) * .007;
+  const pitch = (event.clientY - dragging.y) * .004;
+  frame.camera.yaw = (frame.camera.yaw + yaw) % (2 * Math.PI);
+  frame.camera.pitch = Math.max(.26, Math.min(Math.PI / 2, frame.camera.pitch + pitch));
+  dragging.x = event.clientX;
+  dragging.y = event.clientY;
 });
 worldCanvas.addEventListener('lostpointercapture', () => {
   dragging = null;

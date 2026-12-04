@@ -137,10 +137,11 @@ export function highlandGround(x,z,previous,oldRadius,newRadius) {
   return THREE.MathUtils.lerp(previous,high,extension);
 }
 
+export function nearTrailBridge(x,z,margin=0) {
+  return Math.abs(x-BRIDGE.x)<BRIDGE.width*.53+margin && Math.abs(z-BRIDGE.z)<BRIDGE.length*.5+margin;
+}
 function bridgeSurface(x,z) {
-  const across=Math.abs(x-BRIDGE.x);
-  const extent=Math.abs(z-BRIDGE.z);
-  return across<BRIDGE.width*.53 && extent<BRIDGE.length*.5 ? BRIDGE.y-.39*smooth(2.48,BRIDGE.length*.5,extent) : null;
+  return nearTrailBridge(x,z) ? BRIDGE.y-.39*smooth(2.48,BRIDGE.length*.5,Math.abs(z-BRIDGE.z)) : null;
 }
 export function raisedTrail(x,z,land) {
   const bridge=bridgeSurface(x,z);
@@ -166,7 +167,7 @@ export function uplandWet(x,z,margin=.35) {
 
 export const uplandPoints = [
   {id:'field-potato',name:'坡地土豆',type:'forage',item:'potato',amount:2,x:-17,z:-27},
-  {id:'garden-tomato',name:'河畔番茄',type:'forage',item:'tomato',x:-7.5,z:-30.2},
+  {id:'garden-tomato',name:'河畔番茄',type:'forage',item:'tomato',x:-7.9,z:-30.34},
   {id:'npc-swimmer',name:'游泳的阿澄',type:'npc',x:-21,z:-34.2,dialog:[
     '茉莉今天没去游泳，我就自己来听瀑布啦。水面看着静，在里面听到的全是细小的气泡声。',
     '如果你在湖边歇一会儿，记得把鞋放到岸上那块晒暖的石头旁边。它比长椅还舒服。',
@@ -434,7 +435,7 @@ function coastalScumble(scene,ground) {
   };
 }
 
-export function buildUplands(scene,props,ground,blockBox,blockDisc) {
+export function buildUplands(scene,props,ground,blockBox,blockDisc,nearTravelSurface) {
   const lakePaint=inlandMaterial('lake');
   const riverPaint=inlandMaterial('river');
   const fallsPaint=inlandMaterial('falls');
@@ -447,6 +448,8 @@ export function buildUplands(scene,props,ground,blockBox,blockDisc) {
   const rocks=[[-32.46,-44.33,1.38,2.01,.76],[-31.31,-44.12,.84,1.7,.73],[-30.30,-43.85,.74,1.18,.76],[-32.81,-41.24,1.33,1.71,.73],[-31.77,-41.17,.91,1.53,.58],[-30.8,-41.02,.54,1.08,.66],[-42.65,-45.98,1.43,1.09,1.22],[-42.88,-46.93,1.38,1.24,1.03],[-42.9,-48.12,1.0,.89,.94],[-40.93,-46.3,.78,.55,.64],[-24.32,-34.97,1.23,.59,.74]];
   const colours=['#9d9b99','#969597','#a5958c','#8b9387','#b0a297'];
   props.add(geo,rocks.flatMap(([x,z,w,h,d],i)=>{
+    // Include the tilted rock, its cap and the collision footprint in the road clearance.
+    if(nearTravelSurface(x,z,Math.max(w,d)*1.3+h*.27+.12)) return [];
     const y=ground(x,z);
     blockBox(x,z,w*.72,d*.72,i*.53);
     return [part(props.skerry,colours[i%5],[x,y-h*.18,z],[w,h,d],[.24,i*.53,.16]),part(props.stone,colours[(i+2)%5],[x-.085,y+h*.21,z+.085],[w*.67,h*.57,d*.72],[.08,i*.77,.22])];
