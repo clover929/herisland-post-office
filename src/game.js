@@ -2,6 +2,7 @@ import { HALL_PROFILES, fameLetter } from './hall-of-fame.js';
 import { guestTopics } from './diner-dialogue.js';
 import { orchardDaysRemaining, ORCHARD_GROWTH_DAYS } from './orchard-growth.js';
 import { createCabinState } from './cabin-state.js';
+import { savedGameText } from './legacy-save-text.js';
 
 const SAVE_KEY = 'herisland-graybox-v1';
 const ARRIVAL_INTERVAL = 4000;
@@ -11,82 +12,82 @@ const LAKE_EMPTY_CHANCE = .20;
 const LAKE_FISH = ['trout', 'perch', 'carp'];
 
 export const ITEMS = {
-  rice: { name: '米', price: 4, limit: 8 },
-  mushroom: { name: '蘑菇', price: 6, limit: 1 },
-  herb: { name: '香草', price: 4, limit: 2 },
-  berry: { name: '浆果', price: 5, limit: 1 },
-  clam: { name: '蛤蜊', price: 8, limit: 1 },
-  fish: { name: '海鱼', price: 10, limit: 1 },
-  potato: { name: '土豆', price: 5, limit: 2 },
-  egg: { name: '鸡蛋', price: 5, limit: 1 },
-  tomato: { name: '番茄', price: 5, limit: 1 },
-  chestnut: { name: '栗子', price: 6, limit: 0 },
-  pineMushroom: { name: '松茸', price: 12, limit: 0 },
-  cheese: { name: '奶酪', price: 14, limit: 1 },
-  poultry: { name: '鸡肉', price: 19, limit: 1 },
-  trout: { name: '湖鳟鱼', price: 12, limit: 0 },
-  perch: { name: '鲈鱼', price: 11, limit: 0 },
-  carp: { name: '鲤鱼', price: 9, limit: 0 },
-  apple: { name: '苹果', price: 6, limit: 0 },
-  cherry: { name: '车厘子', price: 7, limit: 0 },
-  lemon: { name: '柠檬', price: 6, limit: 0 },
+  rice: { name: 'Rice', price: 4, limit: 8 },
+  mushroom: { name: 'Mushrooms', price: 6, limit: 1 },
+  herb: { name: 'Herbs', price: 4, limit: 2 },
+  berry: { name: 'Berries', price: 5, limit: 1 },
+  clam: { name: 'Clams', price: 8, limit: 1 },
+  fish: { name: 'Sea fish', price: 10, limit: 1 },
+  potato: { name: 'Potatoes', price: 5, limit: 2 },
+  egg: { name: 'Eggs', price: 5, limit: 1 },
+  tomato: { name: 'Tomatoes', price: 5, limit: 1 },
+  chestnut: { name: 'Chestnuts', price: 6, limit: 0 },
+  pineMushroom: { name: 'Matsutake', price: 12, limit: 0 },
+  cheese: { name: 'Cheese', price: 14, limit: 1 },
+  poultry: { name: 'Chicken', price: 19, limit: 1 },
+  trout: { name: 'Lake trout', price: 12, limit: 0 },
+  perch: { name: 'Perch', price: 11, limit: 0 },
+  carp: { name: 'Carp', price: 9, limit: 0 },
+  apple: { name: 'Apples', price: 6, limit: 0 },
+  cherry: { name: 'Cherries', price: 7, limit: 0 },
+  lemon: { name: 'Lemons', price: 6, limit: 0 },
 };
 
 export const RECIPES = {
   mushroomRice: {
-    id: 'mushroomRice', name: '蘑菇饭', ingredients: { rice: 2, mushroom: 1 },
-    price: 10, unlockDay: 1, duration: 36000, description: '蘑菇炒香后和米一起焖煮。',
-    steps: ['把蘑菇洗净切片。', '炒出蘑菇香气，加入淘过的米和水焖煮。', '米饭熟透后拌匀盛碗。'],
+    id: 'mushroomRice', name: 'Mushroom Rice', ingredients: { rice: 2, mushroom: 1 },
+    price: 10, unlockDay: 1, duration: 36000, description: 'Sautéed mushrooms simmered with rice.',
+    steps: ['Wash and slice the mushrooms.', 'Sauté the mushrooms until fragrant, then add rinsed rice and water. Cover and simmer.', 'Once the rice is cooked, stir and serve it in a bowl.'],
   },
   herbRice: {
-    id: 'herbRice', name: '香草饭', ingredients: { rice: 2, herb: 1 },
-    price: 8, unlockDay: 1, duration: 30000, description: '热饭拌上刚切碎的香草。',
-    steps: ['把米煮熟，香草切细。', '趁米饭温热时拌入香草，再盛入碗里。'],
+    id: 'herbRice', name: 'Herb Rice', ingredients: { rice: 2, herb: 1 },
+    price: 8, unlockDay: 1, duration: 30000, description: 'Warm rice tossed with freshly chopped herbs.',
+    steps: ['Cook the rice and finely chop the herbs.', 'Fold the herbs into the warm rice and spoon it into a bowl.'],
   },
   potatoSoup: {
-    id: 'potatoSoup', name: '土豆浓汤', ingredients: { potato: 2, herb: 1 },
-    price: 11, unlockDay: 1, duration: 40000, description: '土豆煮软压成细泥，再煮成一碗香草浓汤。',
-    steps: ['土豆去皮切小块，倒入清水。', '小火煮软后压成细泥，拌入香草。', '再煮开一次，趁热盛碗。'],
+    id: 'potatoSoup', name: 'Creamy Potato Soup', ingredients: { potato: 2, herb: 1 },
+    price: 11, unlockDay: 1, duration: 40000, description: 'Soft potatoes mashed smooth and simmered with herbs.',
+    steps: ['Peel and dice the potatoes, then cover them with water.', 'Simmer until soft, mash until smooth, and stir in the herbs.', 'Bring back to a boil and serve hot.'],
   },
   berryPorridge: {
-    id: 'berryPorridge', name: '浆果米粥', ingredients: { rice: 1, berry: 1, herb: 1 },
-    price: 10, unlockDay: 2, duration: 47000, description: '小火熬米粥，起锅时拌入浆果和少许切碎的香草。',
-    steps: ['米加水小火熬至软糯。', '洗净浆果，切一些香草。', '离火前拌入浆果和香草。'],
+    id: 'berryPorridge', name: 'Berry Rice Porridge', ingredients: { rice: 1, berry: 1, herb: 1 },
+    price: 10, unlockDay: 2, duration: 47000, description: 'Slow-cooked rice porridge with berries and a pinch of chopped herbs.',
+    steps: ['Simmer the rice in water until soft and thick.', 'Rinse the berries and chop a few herbs.', 'Stir in the berries and herbs just before taking it off the heat.'],
   },
   clamSoup: {
-    id: 'clamSoup', name: '香草蛤蜊汤', ingredients: { clam: 1, herb: 1, potato: 1 },
-    price: 13, unlockDay: 3, duration: 53000, description: '蛤蜊汤煮软土豆，再加一把香草。',
-    steps: ['蛤蜊吐沙洗净，土豆切丁。', '加水煮至蛤蜊开口，捞去未开口的蛤蜊。', '用蛤蜊汤煮软土豆，再加入切碎的香草。'],
+    id: 'clamSoup', name: 'Clam and Herb Soup', ingredients: { clam: 1, herb: 1, potato: 1 },
+    price: 13, unlockDay: 3, duration: 53000, description: 'Potatoes simmered in clam broth with a handful of herbs.',
+    steps: ['Purge and rinse the clams, then dice the potatoes.', 'Simmer the clams until they open. Discard any that stay shut.', 'Simmer the potatoes in the clam broth until tender, then add chopped herbs.'],
   },
   fishRice: {
-    id: 'fishRice', name: '香草煎鱼配饭', ingredients: { fish: 1, herb: 1, rice: 1 },
-    price: 14, unlockDay: 4, duration: 56000, description: '海鱼煎到两面金黄，佐以香草和热饭。',
-    steps: ['煮好米饭，给鱼去骨并擦干。', '热锅把鱼煎至两面金黄，撒上香草。', '把鱼放在盛好的米饭旁。'],
+    id: 'fishRice', name: 'Pan-Fried Fish and Herb Rice', ingredients: { fish: 1, herb: 1, rice: 1 },
+    price: 14, unlockDay: 4, duration: 56000, description: 'Sea fish seared golden on both sides, served with herbs and warm rice.',
+    steps: ['Cook the rice, then debone the fish and pat it dry.', 'Sear the fish in a hot pan until golden on both sides. Sprinkle with herbs.', 'Serve the fish alongside the rice.'],
   },
   tomatoEgg: {
-    id: 'tomatoEgg', name: '番茄炒蛋', ingredients: { tomato: 1, egg: 2 },
-    price: 12, unlockDay: 2, duration: 44000, description: '嫩鸡蛋裹上炒出的番茄汁。',
-    steps: ['打散鸡蛋，把番茄切成小块。', '鸡蛋炒到刚刚凝固，先盛出。', '炒软番茄，再倒回鸡蛋一起拌匀。'],
+    id: 'tomatoEgg', name: 'Tomato and Scrambled Eggs', ingredients: { tomato: 1, egg: 2 },
+    price: 12, unlockDay: 2, duration: 44000, description: 'Soft scrambled eggs folded into juicy tomatoes.',
+    steps: ['Beat the eggs and dice the tomatoes.', 'Scramble the eggs until just set, then set them aside.', 'Sauté the tomatoes until soft, then fold the eggs back in.'],
   },
   clamPotatoStew: {
-    id: 'clamPotatoStew', name: '番茄蛤蜊炖土豆', ingredients: { clam: 1, potato: 1, herb: 1, tomato: 1 },
-    price: 18, unlockDay: 5, duration: 69000, description: '土豆吸足番茄与蛤蜊的汤汁，最后撒香草。',
-    steps: ['蛤蜊吐沙洗净，土豆和番茄切块。', '蛤蜊先煮开口，留下汤汁，把未开口的丢掉。', '取汤汁炖熟番茄和土豆，再加入蛤蜊和香草。'],
+    id: 'clamPotatoStew', name: 'Clam, Tomato and Potato Stew', ingredients: { clam: 1, potato: 1, herb: 1, tomato: 1 },
+    price: 18, unlockDay: 5, duration: 69000, description: 'Potatoes soak up tomato and clam broth. A handful of herbs finishes the stew.',
+    steps: ['Purge and rinse the clams, then chop the potatoes and tomatoes.', 'Cook the clams until they open. Save the broth and discard any clams that stay shut.', 'Simmer the tomatoes and potatoes in the broth, then add the clams and herbs.'],
   },
   chestnutRice: {
-    id: 'chestnutRice', name: '松茸栗子饭', ingredients: { chestnut: 1, pineMushroom: 1, rice: 1, herb: 1 },
-    price: 21, unlockDay: 6, duration: 72000, description: '栗子和松茸一起入锅，煮出带山林香气的米饭。',
-    steps: ['栗子剥壳，松茸刷净切薄片。', '把松茸稍炒，和栗子、淘好的米一起焖。', '等米粒吸足汤汁，拌香草翻松。'],
+    id: 'chestnutRice', name: 'Matsutake and Chestnut Rice', ingredients: { chestnut: 1, pineMushroom: 1, rice: 1, herb: 1 },
+    price: 21, unlockDay: 6, duration: 72000, description: 'Chestnuts and matsutake give the rice a woodland aroma.',
+    steps: ['Shell the chestnuts. Brush the matsutake clean and slice them thinly.', 'Lightly sauté the matsutake, then cover and simmer them with the chestnuts and rinsed rice.', 'Once the rice absorbs the broth, fluff it with herbs.'],
   },
   cheeseTrout: {
-    id: 'cheeseTrout', name: '奶酪焗湖鳟', ingredients: { trout: 1, cheese: 1, potato: 1, tomato: 1, herb: 1 },
-    price: 30, unlockDay: 7, duration: 88000, description: '湖鳟铺在土豆和番茄上，烤到奶酪融化。',
-    steps: ['给湖鳟去骨，土豆和番茄切薄片。', '用土豆和番茄打底，放上调过味的湖鳟。', '撒奶酪和香草，烤至鱼肉熟透、奶酪上色。'],
+    id: 'cheeseTrout', name: 'Lake Trout Gratin', ingredients: { trout: 1, cheese: 1, potato: 1, tomato: 1, herb: 1 },
+    price: 30, unlockDay: 7, duration: 88000, description: 'Lake trout baked over potatoes and tomatoes with melted cheese.',
+    steps: ['Debone the trout and thinly slice the potatoes and tomatoes.', 'Layer the potatoes and tomatoes and top them with seasoned trout.', 'Scatter cheese and herbs on top. Bake until the trout is cooked and the cheese is golden.'],
   },
   roastPoultry: {
-    id: 'roastPoultry', name: '栗子松茸烤鸡', ingredients: { poultry: 1, chestnut: 1, pineMushroom: 1, cheese: 1, herb: 1 },
-    price: 41, unlockDay: 8, duration: 90000, description: '嫩鸡和栗子、松茸同烤，出炉前撒香草。',
-    steps: ['栗子剥壳，松茸切片，鸡肉用香草调味。', '把栗子、松茸和鸡肉一起入炉，烤至鸡肉熟透。', '撒少量奶酪短焗，出炉后稍放片刻再分切。'],
+    id: 'roastPoultry', name: 'Roast Chicken with Chestnuts and Matsutake', ingredients: { poultry: 1, chestnut: 1, pineMushroom: 1, cheese: 1, herb: 1 },
+    price: 41, unlockDay: 8, duration: 90000, description: 'Chicken roasted with chestnuts and matsutake, finished with herbs.',
+    steps: ['Shell the chestnuts, slice the matsutake, and season the chicken with herbs.', 'Roast the chestnuts, matsutake, and chicken together until the chicken is cooked through.', 'Sprinkle on a little cheese and return to the oven briefly. Let the chicken rest before carving.'],
   },
 };
 
@@ -104,95 +105,95 @@ export const TRADES = {
 
 const DINERS = [
   {
-    id: 'yao', name: '阿遥', greeting: '我能坐在靠窗的位置吗？想再看一会儿海。',
-    notes: ['今天浪把我的脚印抹掉了三次。', '邮局的猫趴在窗台上，跟我对视了好久。'],
-    waiting: '不着急。外面那层薄雾正慢慢散呢。',
-    thanks: '吃饱了正好沿海边走回去。谢谢你。',
+    id: 'yao', name: 'Ayao', greeting: 'May I sit by the window? I’d like to watch the sea a little longer.',
+    notes: ['The waves erased my footprints three times today.', 'The post office cat lay on the windowsill and watched me for ages.'],
+    waiting: 'Take your time. The mist outside is just starting to lift.',
+    thanks: 'I’m full now. A walk home by the sea sounds perfect. Thank you.',
   },
   {
-    id: 'lin', name: '林婶', greeting: '今天我顺着饭香走过来了。',
-    notes: ['我试着把面包烤得浅一点。孩子说闻着像夏天。', '你门口那盆香草发新叶了，记得让它晒晒太阳。'],
-    waiting: '我坐着歇歇，刚好等脚跟暖起来。',
-    thanks: '碗捧在手里真暖。明天路过我给你捎面包。',
+    id: 'lin', name: 'Aunt Lin', greeting: 'I followed the smell of dinner here.',
+    notes: ['I baked my bread a little lighter today. My daughter said it smelled like summer.', 'Your herbs by the door have new leaves. Give them a little sun.'],
+    waiting: 'I’ll sit and let my feet warm up while I wait.',
+    thanks: 'This bowl feels so warm in my hands. I’ll bring you some bread when I pass tomorrow.',
   },
   {
-    id: 'mo', name: '茉茉', greeting: '今晚我给自己留了两个小时，可以慢慢吃。',
-    notes: ['今天在海边遇到一个人画云，她说画不完也没关系。', '我想试试把剪下来的布头缝成杯垫。'],
-    waiting: '放心做，我还没把窗外那朵云看够。',
-    thanks: '这顿饭吃得真舒服。我下次还想坐这里。',
+    id: 'mo', name: 'Momo', greeting: 'I’ve set aside two hours for myself tonight. I can take my time over dinner.',
+    notes: ['I met someone painting clouds by the sea today. She said it was fine if she never finished.', 'I’d like to try sewing my fabric scraps into a coaster.'],
+    waiting: 'Take your time. I’m still watching that cloud outside.',
+    thanks: 'That was such a comforting dinner. I’d love to sit here again next time.',
   },
   {
-    id: 'he', name: '小禾', greeting: '外头起风了，我想吃口热的。',
-    notes: ['今天有人把我认成我姐姐，我俩笑了一路。', '我发现一条回家的小路，两侧的草比膝盖还高。'],
-    waiting: '厨房那边有好香的味道。我等着就好。',
-    thanks: '谢谢，连手指都暖和起来了。',
+    id: 'he', name: 'Xiaohe', greeting: 'The wind’s picked up outside. I could use something hot.',
+    notes: ['Someone mistook me for my sister today. We laughed all the way home.', 'I found a shortcut home with grass past my knees on either side.'],
+    waiting: 'Something smells wonderful in the kitchen. I’m happy to wait.',
+    thanks: 'Thank you. Even my fingers are warm now.',
   },
   {
-    id: 'ti', name: '晓缇', greeting: '我可以把记事本也放在桌上吗？',
-    notes: ['我记下了雨停的时间，因为那时候忽然听见了好多鸟叫。', '想在信封里夹张画，可总觉得画得太随意。'],
-    waiting: '我可以趁这会儿把刚想到的句子记下来。',
-    thanks: '我会记得今天这顿晚饭，还会记得窗外的光。',
+    id: 'ti', name: 'Xiaoti', greeting: 'May I put my notebook on the table too?',
+    notes: ['I wrote down when the rain stopped. All of a sudden the air was full of birdsong.', 'I want to slip a drawing into a letter, but it feels a little rushed.'],
+    waiting: 'I can use the time to write down a line I just thought of.',
+    thanks: 'I’ll remember this meal and the light outside the window.',
   },
   {
-    id: 'xue', name: '映雪', greeting: '码头刚收工，你这儿还有座吗？',
-    notes: ['今天帮一位第一次坐船的人选了靠海的座位。', '码头新刷的漆在下午看起来像淡紫色。'],
-    waiting: '今天在码头站了一整天，等菜的时候总算能坐会儿。',
-    thanks: '谢谢，明天我要早点下班再来。',
+    id: 'xue', name: 'Yingxue', greeting: 'I just got off work at the pier. Is there still a seat?',
+    notes: ['I helped someone on her first boat ride find a seat with a sea view.', 'The fresh paint at the pier looks pale lilac in the afternoon.'],
+    waiting: 'I’ve been on my feet at the pier all day. It’s nice to sit while dinner cooks.',
+    thanks: 'Thanks. I’ll finish work earlier tomorrow and come back.',
   },
   {
-    id: 'lu', name: '阿鹭', greeting: '我把湿雨伞放在门边，先来看看今天吃什么。',
-    notes: ['我买了双黄色雨靴。后来发现它们是陪我出门的好理由。', '海边只剩两串脚印，其中一串大概是猫的。'],
-    waiting: '我去看看伞收好没。你慢慢来。',
-    thanks: '吃完这一碗，我好像不怕外头的风了。',
+    id: 'lu', name: 'Alu', greeting: 'I left my wet umbrella by the door. What’s on the menu today?',
+    notes: ['I bought yellow rain boots. They turned out to be a good reason to go outside.', 'There were only two trails of footprints by the sea. I think one belonged to a cat.'],
+    waiting: 'I’ll go check on my umbrella. Take your time.',
+    thanks: 'After a bowl of that, I think I can face the wind outside.',
   },
   {
-    id: 'zhi', name: '栀栀', greeting: '我刚从港口出来，有点饿了。',
-    notes: ['师傅今天让我自己系第一根缆绳，居然没松。', '有只猫一路跟到码头，连我蹲下来它也跟着蹲。'],
-    waiting: '从这里可以看见桅杆。小时候我以为那是一排针。',
-    thanks: '下次出海前我还想来吃一碗。',
+    id: 'zhi', name: 'Zhizhi', greeting: 'I’ve just come from the harbor and I’m a little hungry.',
+    notes: ['My mentor let me tie my first mooring line myself. It actually held!', 'A cat followed me all the way to the pier. When I crouched, it crouched too.'],
+    waiting: 'You can see the masts from here. As a kid, I thought they were a row of needles.',
+    thanks: 'I’d like another bowl before my next trip out.',
   },
 ];
 
 const DAILY = [
   {
-    id: 'first-swim', sender: '阿遥', title: '一个人下水也可以吗？',
-    body: '我给自己买了件海蓝色泳衣。朋友临时去不了，但我还是想游。到了沙滩边又有点不好意思，一个人下水会显得很奇怪吗？',
-    replies: ['挑一处有救生员的地方，去享受你的海。', '可以先在岸边走走，等自己想下水的时候。'],
+    id: 'first-swim', sender: 'Ayao', title: 'Is it okay to go swimming on my own?',
+    body: 'I bought myself a sea-blue swimsuit. My friend had to cancel, but I still wanted to swim. When I got to the beach I felt a little self-conscious. Would it look strange to go in on my own?',
+    replies: ['Find a spot with a lifeguard and enjoy the sea.', 'You can walk along the shore until you feel ready to get in.'],
   },
   {
-    id: 'the-bread', sender: '林婶', title: '今天的面包烤得特别好',
-    body: '开炉时闻到一点焦香，原本以为又烤坏了。切开一看，里面的气孔像岛上的小路。我留了半块给隔壁刚下船的姑娘。',
-    replies: ['能收到热面包，她今天一定很开心。', '下次我也想尝尝有岛屿小路的面包。'],
+    id: 'the-bread', sender: 'Aunt Lin', title: 'The bread came out especially well today',
+    body: 'I opened the oven and caught a little whiff of toast. I thought I’d ruined the loaf again. When I cut it open, the air pockets looked like little paths across the island. I saved half for the young woman next door who just got off the boat.',
+    replies: ['A warm loaf must have made her day.', 'Next time I’d love a slice of bread with island paths in it.'],
   },
   {
-    id: 'at-the-counter', sender: '茉茉', title: '我喜欢我的短头发',
-    body: '在镇上剪了头发，邻居问我是不是失恋了。其实我只是觉得短发好洗。那一刻我没答话，走回家才想到，喜欢就是理由。',
-    replies: ['下次想答的话，就说「因为我喜欢」。', '你也可以笑一笑，把这个理由留给自己。'],
+    id: 'at-the-counter', sender: 'Momo', title: 'I like my short hair',
+    body: 'I got a haircut in town and a neighbor asked if I’d been through a breakup. I just wanted hair that was easy to wash. I didn’t say anything then, but on the way home it occurred to me that liking it was reason enough.',
+    replies: ['If you feel like answering next time, try saying, “Because I like it.”', 'You could smile and keep that reason for yourself, too.'],
   },
   {
-    id: 'own-evening', sender: '小禾', title: '想留一个晚上给自己',
-    body: '家里常常默认我会帮忙照看小朋友。我心疼姐姐，可我也想有一个不用看钟的晚上，煮碗面、坐在窗边发会儿呆。',
-    replies: ['提前和姐姐商量，给自己划出一个晚上。', '你能心疼姐姐，也能说出自己需要休息。'],
+    id: 'own-evening', sender: 'Xiaohe', title: 'An evening to myself',
+    body: 'My family often assumes I’ll help watch the kids. I care about my sister, but I’d like one evening without watching the clock, when I can make noodles and sit by the window with my thoughts.',
+    replies: ['Talk with your sister ahead of time and set aside an evening for yourself.', 'You can care about your sister and still tell her you need a break.'],
   },
   {
-    id: 'bird-window', sender: '晓缇', title: '窗台的小客人',
-    body: '今早有一只鸟站在窗台，我不敢动，只能端着凉掉的茶看它。它跳了四步，啄了啄花盆，飞走了。下午我还在想那四步。',
-    replies: ['四步够写一封很好看的信了。', '明天也给窗台留一小段时间吧。'],
+    id: 'bird-window', sender: 'Xiaoti', title: 'A little visitor on the windowsill',
+    body: 'A bird landed on my windowsill this morning. I hardly dared move, so I held my cold tea and watched. It hopped four steps, pecked at the flowerpot, and flew away. I was still thinking about those four steps in the afternoon.',
+    replies: ['Four steps are enough for a lovely letter.', 'Give yourself a little more time by the window tomorrow.'],
   },
   {
-    id: 'first-question', sender: '映雪', title: '开口之前',
-    body: '今天码头开会，有个问题我憋了半天。主持人收本子的时候，另一个女孩问了同一件事。我突然发现，也许还有更多人在等那个问题。',
-    replies: ['下次可以先把问题写在本子上，找个时机读出来。', '如果你愿意，散会后去和她聊聊吧。'],
+    id: 'first-question', sender: 'Yingxue', title: 'Before speaking up',
+    body: 'I sat on a question for half the meeting at the pier today. When the chair started packing up, another woman asked the very same thing. I suddenly wondered how many of us had been waiting to hear it asked.',
+    replies: ['Next time you could write the question down and read it out at a good moment.', 'If you’d like, you could talk to her after the meeting.'],
   },
   {
-    id: 'rain-boots', sender: '阿鹭', title: '送你一点雨后的颜色',
-    body: '我穿着黄色雨靴走过整条街，积水把邮局门框照成了淡紫色。想送你这段颜色，就把它写进了信里。',
-    replies: ['收到，我会留意邮局前的那片积水。', '下次雨停后，我也想去走一走。'],
+    id: 'rain-boots', sender: 'Alu', title: 'A little color after the rain',
+    body: 'I walked the whole street in yellow rain boots. In a puddle, the post office doorframe looked pale lilac. I wanted to give you a little of that color, so I put it in this letter.',
+    replies: ['I got it. I’ll look for that puddle outside the post office.', 'I’d like to go for a walk next time the rain stops, too.'],
   },
   {
-    id: 'new-apprentice', sender: '栀栀', title: '比想象中晚一点开始',
-    body: '我决定去学修船。同事说这时候重新当学徒太迟了。我试着想象自己明年还留在原地，发现那样更难过。',
-    replies: ['可以先问问老师傅，一堂课需要准备什么。', '你有权向自己想过的生活走一点。'],
+    id: 'new-apprentice', sender: 'Zhizhi', title: 'Starting a little later than I imagined',
+    body: 'I’ve decided to learn boat repair. A colleague said it was too late to become an apprentice again. I pictured myself still in the same place next year, and that felt harder.',
+    replies: ['Ask the boatbuilder what to bring to your first lesson.', 'You’re allowed to take a step toward the life you want.'],
   },
 ];
 
@@ -203,6 +204,29 @@ const letterRotation = [
   ...HALL_PROFILES.filter(({ slug }) => !firstCorrespondents.includes(slug)),
 ];
 const profilesByLetter = new Map(HALL_PROFILES.map(profile => [fameLetter(profile).id, profile]));
+
+function localizeSavedGameText(state) {
+  for (const letter of DAILY) {
+    if (Object.hasOwn(state.letters, letter.id)) {
+      state.letters[letter.id] = savedGameText(state.letters[letter.id]);
+    }
+  }
+  for (const entry of Array.isArray(state.journal) ? state.journal : []) {
+    if (!entry || typeof entry !== 'object') continue;
+    entry.title = savedGameText(entry.title);
+    entry.category = savedGameText(entry.category);
+    entry.body = savedGameText(entry.body);
+  }
+  for (const dialogue of Object.values(state.dinerChats ?? {})) {
+    if (dialogue?.active) dialogue.active.opener = savedGameText(dialogue.active.opener);
+    for (const turn of Array.isArray(dialogue?.history) ? dialogue.history : []) {
+      if (!turn || typeof turn !== 'object') continue;
+      turn.prompt = savedGameText(turn.prompt);
+      turn.reply = savedGameText(turn.reply);
+      turn.followup = savedGameText(turn.followup);
+    }
+  }
+}
 
 function randomForecast(random) {
   const weather = random() < 0.52 ? 'sunny' : 'rain';
@@ -363,6 +387,7 @@ export function loadGame() {
           state.orders[guest.id] = { asked: true, served: true, chats: 0 };
         }
       }
+      localizeSavedGameText(state);
       return state;
     }
   } catch {
@@ -421,10 +446,10 @@ export function getGuests(state, now = Date.now()) {
       asked: Boolean(progress.asked), served: Boolean(progress.served),
       arrived: state.phase === 'evening' && (arrivesAt === null || now >= arrivesAt),
       arrivesAt,
-      greeting: diner.greeting, orderLine: '我想要一份' + recipe.name + '。',
+      greeting: diner.greeting, orderLine: `I’d like the ${recipe.name}, please.`,
       chatLine: diner.notes[(progress.chats || 0) % diner.notes.length],
       waitingLine: diner.waiting,
-      readyLine: '好香，我闻到了' + recipe.name + '的味道。',
+      readyLine: `The ${recipe.name} smells wonderful!`,
       thanks: diner.thanks,
       conversation: visibleConversation(diner.id, dialogue?.active),
       dialogueHistory: dialogue?.history || [],
@@ -458,7 +483,7 @@ const fail = (message, fields = {}) => ({ ok: false, message, ...fields });
 function checkFameReply(letter, choice) {
   if (choice === 'hint') return success(letter.hints.join(' '), { pending: true });
   if (choice !== 'reveal' && choice !== letter.answer) {
-    return fail('寄信人补充了一条线索。' + letter.hints[0], { pending: true });
+    return fail('The sender shared another clue. ' + letter.hints[0], { pending: true });
   }
   return null;
 }
@@ -470,62 +495,62 @@ function recordProfile(state, slug) {
 
 export function markFamePractice(state, slug, choice) {
   const profile = profilesBySlug.get(slug);
-  if (!profile) return fail('名人馆里没有找到这封信。');
+  if (!profile) return fail('This letter could not be found in the Hall of Fame.');
   const letter = fameLetter(profile);
   const hint = checkFameReply(letter, choice);
   if (hint) return hint;
   recordProfile(state, slug);
-  return success('这封信已收入名人馆。');
+  return success('Letter saved to the Hall of Fame.');
 }
 
 export function markLetter(state, id, choiceOrReply) {
-  if (state.phase !== 'afternoon') return fail('下午是邮局收信的时间。');
-  if (Object.hasOwn(state.letters, id)) return fail('这封信已经处理过了。');
+  if (state.phase !== 'afternoon') return fail('The post office receives letters in the afternoon.');
+  if (Object.hasOwn(state.letters, id)) return fail('You have already answered this letter.');
   const letter = getLetters(state).find(candidate => candidate.id === id);
-  if (!letter) return fail('今天的信箱里没有这封信。');
+  if (!letter) return fail('This letter is missing from today’s inbox.');
 
   if (letter.type === 'famous') {
     const hint = checkFameReply(letter, choiceOrReply);
     if (hint) return hint;
   } else if (!letter.replies.includes(choiceOrReply)) {
-    return fail('请选一段回信。');
+    return fail('Choose a reply.');
   }
 
   state.letters[id] = letter.type === 'famous' ? letter.answer : choiceOrReply;
   state.coins += 2;
   if (letter.type === 'famous') {
     recordProfile(state, letter.slug);
-    return success('信件已寄出，收到 2 贝币工钱。', { coins: 2, fact: letter.fact, answer: letter.answer });
+    return success('Letter sent. You earned 2 shells.', { coins: 2, fact: letter.fact, answer: letter.answer });
   }
-  return success('回信已寄出，收到 2 贝币工钱。', { coins: 2 });
+  return success('Reply sent. You earned 2 shells.', { coins: 2 });
 }
 
 export function forageStatus(state, point) {
-  if (!point || !Object.hasOwn(ITEMS, point.item)) return fail('这里没有可采集的食材。');
+  if (!point || !Object.hasOwn(ITEMS, point.item)) return fail('There’s nothing to gather here.');
   if (point.area === 'orchard') {
     const days = orchardDaysRemaining(state.day, state.orchardHarvests?.[point.id]);
-    if (days) return fail(ITEMS[point.item].name + '正在长大，' + days + ' 天后可以采摘。', { days });
-    return success('这棵树的' + ITEMS[point.item].name + '已经成熟。');
+    if (days) return fail(`${ITEMS[point.item].name} will be ready to pick in ${days} days.`, { days });
+    return success(`The ${ITEMS[point.item].name.toLowerCase()} on this tree are ripe.`);
   }
-  if (state.used[point.id]) return fail('今天已经采过这里了，明早会重新长出。');
-  if (point.lowOnly && state.forecast.tide !== 'low') return fail('潮水盖住了这片滩涂，退潮时再来。');
-  if (point.sunClosed && isSunny(state)) return fail('晴天散步的人多，这一处已被采完。');
-  return success('可以采集' + ITEMS[point.item].name + '。');
+  if (state.used[point.id]) return fail('You’ve gathered here today. More will grow by tomorrow morning.');
+  if (point.lowOnly && state.forecast.tide !== 'low') return fail('The tide has covered these flats. Return at low tide.');
+  if (point.sunClosed && isSunny(state)) return fail('People out for a walk have picked this spot clean.');
+  return success(`You can gather ${ITEMS[point.item].name.toLowerCase()} here.`);
 }
 
 export function forage(state, point) {
   const status = forageStatus(state, point);
   if (!status.ok) return status;
   const quantity = point.amount || 1;
-  if (!addStock(state, point.item, quantity)) return fail('这处食材还不能采集。');
+  if (!addStock(state, point.item, quantity)) return fail('You can’t gather this ingredient yet.');
   if (point.area === 'orchard') {
     state.orchardHarvests ??= {};
     state.orchardHarvests[point.id] = state.day;
-    return success('采到了 ' + quantity + ' 份' + ITEMS[point.item].name +
-      '。这棵树 ' + ORCHARD_GROWTH_DAYS + ' 天后再次成熟。', { item: point.item, quantity });
+    return success('Gathered ' + quantity + ' × ' + ITEMS[point.item].name +
+      `. This tree will bear ripe fruit again in ${ORCHARD_GROWTH_DAYS} days.`, { item: point.item, quantity });
   }
   state.used[point.id] = true;
-  return success('采到了 ' + quantity + ' 份' + ITEMS[point.item].name + '。', { item: point.item, quantity });
+  return success(`Gathered ${quantity} × ${ITEMS[point.item].name}.`, { item: point.item, quantity });
 }
 
 export function shopRemaining(state, item) {
@@ -533,15 +558,15 @@ export function shopRemaining(state, item) {
 }
 
 export function buy(state, item) {
-  if (!Object.hasOwn(ITEMS, item)) return fail('商店今天没有这件货。');
+  if (!Object.hasOwn(ITEMS, item)) return fail('The store doesn’t stock this ingredient today.');
   const product = ITEMS[item];
-  if (!product.limit) return fail('这里今天不卖' + product.name + '。');
-  if (!shopRemaining(state, item)) return fail(product.name + '今天卖完了。');
-  if (state.coins < product.price) return fail('贝币不足，可以采集一些食材来交换。');
+  if (!product.limit) return fail(`The store isn’t selling ${product.name.toLowerCase()} today.`);
+  if (!shopRemaining(state, item)) return fail(`Sold out today: ${product.name}.`);
+  if (state.coins < product.price) return fail('You need more shells. You can also gather ingredients to trade.');
   state.coins -= product.price;
   addStock(state, item);
   state.bought[item] = (state.bought[item] || 0) + 1;
-  return success('买了 1 份' + product.name + '。', { item, quantity: 1, coins: -product.price });
+  return success(`Bought 1 × ${product.name}.`, { item, quantity: 1, coins: -product.price });
 }
 
 export function hasStock(state, requirements) {
@@ -558,10 +583,10 @@ export function exchangeStock(state, give, receive) {
 }
 
 export function trade(state, tradeId) {
-  if (!Object.hasOwn(TRADES, tradeId)) return fail('这笔交换无法达成。');
+  if (!Object.hasOwn(TRADES, tradeId)) return fail('This trade isn’t available.');
   const offer = TRADES[tradeId];
-  if (!exchangeStock(state, offer.give, offer.receive)) return fail('食材还没凑齐，可以去岛上采集。');
-  return success('换到了 ' + offer.receive.rice + ' 份米。', { received: offer.receive });
+  if (!exchangeStock(state, offer.give, offer.receive)) return fail('You need more ingredients. Look for them around the island.');
+  return success(`Received ${offer.receive.rice} × Rice.`, { received: offer.receive });
 }
 
 export function skillAvailable(state, recipeId) {
@@ -574,29 +599,29 @@ function isCookingJob(job) {
 }
 
 export function startCooking(state, recipeId, now = Date.now()) {
-  if (!Object.hasOwn(RECIPES, recipeId)) return fail('食谱本里没有这道菜。');
+  if (!Object.hasOwn(RECIPES, recipeId)) return fail('This dish is missing from the recipe book.');
   const recipe = RECIPES[recipeId];
-  if (state.cooking) return fail('灶上已经有一道菜了。', { readyAt: state.cooking.readyAt });
-  if (!skillAvailable(state, recipeId)) return fail('第 ' + recipe.unlockDay + ' 天可以学会这道菜。');
-  if (!hasStock(state, recipe.ingredients)) return fail('食材还没凑齐。');
+  if (state.cooking) return fail('There’s already a dish on the stove.', { readyAt: state.cooking.readyAt });
+  if (!skillAvailable(state, recipeId)) return fail(`This recipe unlocks on Day ${recipe.unlockDay}.`);
+  if (!hasStock(state, recipe.ingredients)) return fail('You need more ingredients.');
   for (const [item, quantity] of Object.entries(recipe.ingredients)) consumeStock(state, item, quantity);
   state.cooking = { recipeId, startedAt: now, readyAt: now + recipe.duration };
-  return success(recipe.name + '已经下锅。', { ...state.cooking });
+  return success(`${recipe.name} is on the stove.`, { ...state.cooking });
 }
 
 export function completeCooking(state, now = Date.now()) {
   const job = state.cooking;
-  if (!job) return fail('灶上没有正在做的菜。');
+  if (!job) return fail('There’s nothing cooking on the stove.');
   if (now < job.readyAt) {
     const remainingMs = job.readyAt - now;
-    return fail('还要 ' + Math.ceil(remainingMs / 1000) + ' 秒。', {
+    return fail(`${Math.ceil(remainingMs / 1000)} seconds remaining.`, {
       pending: true, remainingMs, readyAt: job.readyAt,
     });
   }
   const { recipeId } = job;
   state.dishes[recipeId] = (state.dishes[recipeId] || 0) + 1;
   state.cooking = null;
-  return success(RECIPES[recipeId].name + '做好了。', { recipeId });
+  return success(`${RECIPES[recipeId].name} is ready.`, { recipeId });
 }
 
 export const cook = startCooking;
@@ -611,9 +636,9 @@ function updateOrder(state, guestId, changes) {
 }
 
 export function askOrder(state, guestId, now = Date.now()) {
-  if (state.phase !== 'evening') return fail('餐厅傍晚开张。');
+  if (state.phase !== 'evening') return fail('The café opens in the evening.');
   const guest = findArrivedGuest(state, guestId, now);
-  if (!guest) return fail('这位客人还没到店。');
+  if (!guest) return fail('This guest hasn’t arrived yet.');
   if (guest.served) return fail(guest.thanks);
   updateOrder(state, guestId, { asked: true });
   return success(guest.orderLine, { recipeId: guest.recipeId, guestId });
@@ -629,9 +654,9 @@ function visibleConversation(guestId, active) {
 }
 
 export function chatGuest(state, guestId, now = Date.now()) {
-  if (state.phase !== 'evening') return fail('餐厅傍晚开张。');
+  if (state.phase !== 'evening') return fail('The café opens in the evening.');
   const guest = findArrivedGuest(state, guestId, now);
-  if (!guest) return fail('这位客人还没到店。');
+  if (!guest) return fail('This guest hasn’t arrived yet.');
   if (guest.conversation) return success(guest.conversation.prompt, { guestId, conversation: guest.conversation });
   const history = guest.dialogueHistory;
   const topic = history.length % guestTopics[guestId].length;
@@ -650,12 +675,12 @@ export function chatGuest(state, guestId, now = Date.now()) {
 }
 
 export function replyGuest(state, guestId, choiceId, now = Date.now()) {
-  if (state.phase !== 'evening') return fail('餐厅傍晚开张。');
+  if (state.phase !== 'evening') return fail('The café opens in the evening.');
   const guest = findArrivedGuest(state, guestId, now);
-  if (!guest) return fail('这位客人还没到店。');
-  if (!guest.conversation) return fail('先和客人聊一句吧。');
+  if (!guest) return fail('This guest hasn’t arrived yet.');
+  if (!guest.conversation) return fail('Start a conversation with the guest first.');
   const index = guest.conversation.choices.findIndex(({ id }) => id === String(choiceId));
-  if (index < 0) return fail('请选择一条回复。');
+  if (index < 0) return fail('Choose a reply.');
   const dialogue = state.dinerChats[guestId];
   const selected = guestTopics[guestId][dialogue.active.topic].choices[index];
   const turn = {
@@ -668,43 +693,43 @@ export function replyGuest(state, guestId, choiceId, now = Date.now()) {
 }
 
 export function serveOrder(state, guestId, now = Date.now()) {
-  if (state.phase !== 'evening') return fail('餐厅傍晚开张。');
+  if (state.phase !== 'evening') return fail('The café opens in the evening.');
   const guest = findArrivedGuest(state, guestId, now);
-  if (!guest) return fail('这位客人还没到店。');
-  if (guest.served) return fail('这桌已经上过菜了。');
-  if (!guest.asked) return fail('先问问这位客人想吃什么。');
+  if (!guest) return fail('This guest hasn’t arrived yet.');
+  if (guest.served) return fail('This guest has already been served.');
+  if (!guest.asked) return fail('Ask for the guest’s order first.');
   const { recipeId } = guest;
-  if (!state.dishes[recipeId]) return fail('这位客人点的' + RECIPES[recipeId].name + '还没做好。');
+  if (!state.dishes[recipeId]) return fail(`The guest’s ${RECIPES[recipeId].name} isn’t ready yet.`);
   const recipe = RECIPES[recipeId];
   updateOrder(state, guestId, { served: true });
   state.dishes[recipeId] -= 1;
   state.served += 1;
   state.coins += recipe.price;
   state.dinnerEarned += recipe.price;
-  return success('为' + guest.name + '端上一份' + recipe.name + '，收到 ' + recipe.price + ' 贝币。', {
+  return success(`Served ${recipe.name} to ${guest.name} and earned ${recipe.price} shells.`, {
     recipeId, guestId, coins: recipe.price,
   });
 }
 
 export function serve(state, recipeId, now = Date.now()) {
-  if (state.phase !== 'evening') return fail('餐厅傍晚开张。');
+  if (state.phase !== 'evening') return fail('The café opens in the evening.');
   const guest = getGuests(state, now).find(candidate =>
     candidate.arrived && candidate.asked && !candidate.served && candidate.recipeId === recipeId);
-  return guest ? serveOrder(state, guest.id, now) : fail('还没有客人点这道菜。');
+  return guest ? serveOrder(state, guest.id, now) : fail('No guest has ordered this dish yet.');
 }
 
 const FISHING_STORIES = [
   {
-    title: '潮汐来信',
-    body: '木匣里有一封旧信，纸上画着海港，还有两团猫爪印。信里写着：「给下一位邮局主人。每当天气转坏，我就把门口的灯留到很晚，照给还在海上的人看。」留下字条的是从前的灯塔守望人。',
+    title: 'A Letter from the Tide',
+    body: 'An old letter in the wooden box bears a sketch of the harbor and two smudged paw prints. It reads, “To the next keeper of the post office. Whenever the weather turns, I leave the door light on late for anyone still at sea.” The former lighthouse keeper left the note.',
   },
   {
-    title: '漂回来的船票',
-    body: '从漂浮的小木盒里捞出一张发白的船票，背面写着：「终于有一天，我搭的是开回家的这一班。」你回到港口，把船票夹进窗边的地图。',
+    title: 'The Ticket That Drifted Home',
+    body: 'You fish a faded ticket out of a floating wooden box. The back reads, “At last, I’m on the one that takes me home.” At the harbor you slip the ticket into the map by the window.',
   },
   {
-    title: '给返航的人',
-    body: '木匣里的彩线绕着一支铅笔。有人在匣盖上刻下了座位图，把最好看海的位置留给了第一次出海的人。',
+    title: 'For Those Sailing Home',
+    body: 'In the wooden box, colored thread is wound around a pencil. Someone carved a seating plan into the lid, saving the best view of the sea for people on their first voyage.',
   },
 ];
 
@@ -737,20 +762,20 @@ function restoreLakeFishing(state, legacy) {
 
 export function lakeFishingStatus(state, point, now = Date.now()) {
   if (point?.mode !== 'shore' || typeof point.id !== 'string' || !point.id) {
-    return fail('请到静水湖的岸边抛竿。');
+    return fail('Go to the shore of Stillwater Lake to cast your line.');
   }
   const current = state.lakeFishing;
   if (current) {
     const remainingMs = Math.max(0, current.readyAt - now);
-    return fail(remainingMs ? '鱼竿还在等鱼咬钩。' : '这一竿已经可以收了。', {
+    return fail(remainingMs ? 'You’re still waiting for a bite.' : 'Your line is ready to reel in.', {
       pending: true, readyAt: current.readyAt, remainingMs,
     });
   }
   if (state.lakeFishingLastDay === state.day || state.used?.[point.id]) {
-    return fail('静水湖今天已经钓过了，明天可以再来。');
+    return fail('You’ve fished at Stillwater Lake today. Come back tomorrow.');
   }
   const streak = state.lakeFishingLastDay === state.day - 1 ? (state.lakeFishingStreak || 1) + 1 : 1;
-  return success('可以在静水湖抛竿。', {
+  return success('You can cast your line at Stillwater Lake.', {
     streak, blankChance: streak >= 3 ? LAKE_EMPTY_CHANCE : 0, durationMs: LAKE_WAIT_MS,
   });
 }
@@ -758,7 +783,7 @@ export function lakeFishingStatus(state, point, now = Date.now()) {
 export function startLakeFishing(state, point, now = Date.now(), random = Math.random) {
   const status = lakeFishingStatus(state, point, now);
   if (!status.ok) return status;
-  if (!Number.isFinite(now)) return fail('暂时无法计时，请再抛一次竿。');
+  if (!Number.isFinite(now)) return fail('The timer could not start. Try casting again.');
   const { streak, blankChance, durationMs } = status;
   const blank = blankChance > 0 && random() < blankChance;
   const item = blank ? null : LAKE_FISH[Math.min(LAKE_FISH.length - 1, Math.floor(random() * LAKE_FISH.length))];
@@ -769,30 +794,30 @@ export function startLakeFishing(state, point, now = Date.now(), random = Math.r
   state.used ??= {};
   state.used[point.id] = true;
   state.fishingCount += 1;
-  return success('浮标落下了，等它轻轻一颤。', { ...cast, durationMs });
+  return success('Your float is in the water. Watch for a little tug.', { ...cast, durationMs });
 }
 
 export function completeLakeFishing(state, now = Date.now()) {
   const current = state.lakeFishing;
-  if (!current) return fail('湖畔没有正在等待的鱼竿。');
-  if (!Number.isFinite(now)) return fail('暂时无法读到计时。');
+  if (!current) return fail('You don’t have a line in the lake.');
+  if (!Number.isFinite(now)) return fail('The timer is unavailable.');
   if (now < current.readyAt) {
     const remainingMs = current.readyAt - now;
-    return fail('还要等 ' + Math.ceil(remainingMs / 1000) + ' 秒。', {
+    return fail(`${Math.ceil(remainingMs / 1000)} seconds remaining.`, {
       pending: true, remainingMs, readyAt: current.readyAt,
     });
   }
   const { item, streak } = current;
   state.lakeFishing = null;
-  if (!item) return success('收竿了。这一竿没有鱼。', { item: null, quantity: 0, empty: true, streak });
+  if (!item) return success('You reeled in an empty line.', { item: null, quantity: 0, empty: true, streak });
   addStock(state, item);
-  return success('收竿钓到 1 条' + ITEMS[item].name + '。', { item, quantity: 1, empty: false, streak });
+  return success(`Caught 1 × ${ITEMS[item].name}.`, { item, quantity: 1, empty: false, streak });
 }
 
 export function fish(state, point, random = Math.random, now = Date.now()) {
-  if (!point || typeof point.id !== 'string') return fail('把帆船驶近一个垂钓点。');
+  if (!point || typeof point.id !== 'string') return fail('Sail closer to a fishing spot.');
   if (point.mode === 'shore') return startLakeFishing(state, point, now, random);
-  if (state.used[point.id]) return fail('今天已经在这里钓过了，换一处试试。');
+  if (state.used[point.id]) return fail('You’ve fished here today. Try a different spot.');
   state.used[point.id] = true;
   state.fishingCount += 1;
   state.totalFishing += 1;
@@ -803,25 +828,25 @@ export function fish(state, point, random = Math.random, now = Date.now()) {
     state.treasureCount += 1;
     state.coins += 8;
     if (story) state.journal.push({ day: state.day, ...story });
-    return success('钓到了一个宝箱，里面有 8 贝币。' + (story ? '「' + story.title + '」已记进手记。' : ''),
+    return success('You found a treasure chest with 8 shells.' + (story ? ` “${story.title}” was saved to Field Notes.` : ''),
       { treasure: true, coins: 8, story });
   }
 
   const quantity = state.forecast.tide === 'low' && random() < 0.3 ? 2 : 1;
   addStock(state, 'fish', quantity);
-  return success('钓到了 ' + quantity + ' 份海鱼。', { item: 'fish', quantity });
+  return success(`Caught ${quantity} × Sea fish.`, { item: 'fish', quantity });
 }
 
 export function advance(state, random = Math.random, now = Date.now()) {
   if (state.phase === 'morning') {
     state.phase = 'afternoon';
-    return success('邮局开门了，今天有 ' + getLetters(state).length + ' 封信。');
+    return success(`The post office is open. Letters in today’s inbox: ${getLetters(state).length}.`);
   }
   if (state.phase === 'afternoon') {
     state.phase = 'evening';
     state.dinnerStartedAt = now;
     state.dinnerRecipes = dinnerMenu(state);
-    return success('餐厅开张了，今晚预计有 ' + guestCount(state) + ' 位客人。');
+    return success(`The café is open. Tonight’s expected guests: ${guestCount(state)}.`);
   }
   state.lastDay = {
     day: state.day, guests: guestCount(state), served: state.served, letters: Object.keys(state.letters).length,
@@ -845,8 +870,8 @@ export function advance(state, random = Math.random, now = Date.now()) {
   state.dinnerRecipes = null;
   state.fishingCount = 0;
   state.dinnerEarned = 0;
-  const discarded = Object.entries(expired).map(([item, quantity]) => ITEMS[item].name + ' ' + quantity + ' 份');
-  return success('第 ' + state.day + ' 天。新的采集点已补充。' +
-    (discarded.length ? '已清理过期食材：' + discarded.join('、') + '。' : '先看看今天的天气吧。'),
+  const discarded = Object.entries(expired).map(([item, quantity]) => `${quantity} × ${ITEMS[item].name}`);
+  return success(`Day ${state.day}. Foraging spots have replenished. ` +
+    (discarded.length ? `Expired ingredients cleared: ${discarded.join(', ')}.` : 'Check today’s weather before heading out.'),
   { expired });
 }

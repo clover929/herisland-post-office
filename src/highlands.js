@@ -7,34 +7,34 @@ import { mountainRoute, westRanchRoad } from './terrain-works.js';
 export const coopYard = { x0:-54,x1:-43,z0:-67,z1:-56.8,gateX:-45.7,gateHalf:1.25 };
 export const inCoop = (x,z) => x > coopYard.x0 && x < coopYard.x1 && z > coopYard.z0 && z < coopYard.z1;
 const coopHut = { x:-50.25,z:-64.65 };
-const hobbyEntrance = { id:'hobbies-island',type:'hobbies',name:'兴趣社区',action:'进入兴趣社区',x:-7.15,z:-.40,radius:2.65 };
+const hobbyEntrance = { id:'hobbies-island',type:'hobbies',name:'Hobby Workshop',action:'Enter the Hobby Workshop',x:-7.15,z:-.40,radius:2.65 };
 export const highlandPoints = [
-  { id:'ridge-chestnut',type:'forage',item:'chestnut',amount:2,name:'山脊栗子',x:-37.8,z:-65.4,radius:2.65 },
-  { id:'ridge-pine-mushroom',type:'forage',item:'pineMushroom',amount:2,name:'青松山松茸',x:-49.6,z:-79.6,radius:2.65 },
-  { id:'ridge-berry',type:'forage',item:'berry',amount:2,name:'山坡野莓',x:-53.8,z:-76.6,radius:2.65 },
-  { id:'fish-lake',type:'fish',mode:'shore',item:'trout',name:'静水湖岸钓点',action:'在湖畔垂钓',x:-23.8,z:-34.4,floatX:-23.30,floatZ:-36.62,waterY:1.11,radius:3.15 },
-  { id:'npc-sailor',type:'npc',name:'女水手秋芜',x:16.68,z:5.37,radius:3.25,dialog:[
-    '潮水刚离开木桩，码头外还有一圈浪。登船后先往东走，绕开桥边的桩子。',
-    '出海有三处浮标。东边离港最近，松湾藏在北边，顺着南面沙洲还能认出潮汐浮标。',
-    '如果今天只想听水声，去静水湖岸坐一坐也好。那里停在岸上就能下竿。',
+  { id:'ridge-chestnut',type:'forage',item:'chestnut',amount:2,name:'Ridge Chestnuts',x:-37.8,z:-65.4,radius:2.65 },
+  { id:'ridge-pine-mushroom',type:'forage',item:'pineMushroom',amount:2,name:'Pinecrest Matsutake',x:-49.6,z:-79.6,radius:2.65 },
+  { id:'ridge-berry',type:'forage',item:'berry',amount:2,name:'Hillside Wild Berries',x:-53.8,z:-76.6,radius:2.65 },
+  { id:'fish-lake',type:'fish',mode:'shore',item:'trout',name:'Stillwater Lake Fishing Spot',action:'Fish at the lake',x:-23.8,z:-34.4,floatX:-23.30,floatZ:-36.62,waterY:1.11,radius:3.15 },
+  { id:'npc-sailor',type:'npc',name:'Qiuwu the Sailor',x:16.68,z:5.37,radius:3.25,dialog:[
+    'The tide has just dropped below the pilings, and it is still choppy past the dock. When you set out, head east and give the bridge pilings plenty of room.',
+    'There are three buoys offshore. The closest is east of the harbor, Pine Bay is tucked away to the north, and you can find the tide buoy by following the southern sandbar.',
+    'If you just want to listen to the water today, have a seat by Stillwater Lake. You can cast right from the shore.',
   ] },
   hobbyEntrance,
-  { id:'ranch-herder',type:'ranch',name:'牧羊人阿禾',action:'和牧羊人说话',x:-59.1,z:-65.25,radius:3.25,dialog:[
-    '羊认得草场的路。先去草甸，再顺着石槽喝水，最后绕进北边的羊栏。走慢一点，它们就会跟来。',
-    '你带了什么山上的食材？我这儿有一小块奶酪，也可以坐下来聊聊天。',
+  { id:'ranch-herder',type:'ranch',name:'Ahe the Shepherd',action:'Talk to the shepherd',x:-59.1,z:-65.25,radius:3.25,dialog:[
+    'The sheep know the way. Start in the meadow, take them to the stone trough, then lead them back to the north pen. Walk slowly and they will follow.',
+    'Did you find anything up on the mountain? I have a little cheese to trade. We can sit and chat too.',
   ] },
-  { id:'coop-keeper',type:'coop',name:'鸡舍主人杉杉',action:'找杉杉商量',x:-44.6,z:-59,radius:3.25,dialog:[
-    '两个鸡窝都在院子里。想拿鸡蛋先跟我说一声，手伸慢些就好。',
-    '小鸡都在院里跑。抓到后带来给我，我会跟你结算要带走的那只。',
+  { id:'coop-keeper',type:'coop',name:'Shanshan the Coop Keeper',action:'Talk to Shanshan',x:-44.6,z:-59,radius:3.25,dialog:[
+    'Both nests are in the yard. Tell me if you want to collect eggs, then reach in slowly.',
+    'The hens run around the yard. Bring any you catch to me and we can settle up before you take one home.',
   ] },
-  { id:'pasture-nest',type:'forage',coop:true,item:'egg',amount:2,name:'西侧鸡窝',action:'从西侧鸡窝拾鸡蛋',x:-51.5,z:-62.95,radius:2.55 },
-  { id:'pasture-nest-2',type:'forage',coop:true,item:'egg',amount:2,name:'东侧鸡窝',action:'从东侧鸡窝拾鸡蛋',x:-47.6,z:-62.95,radius:2.55 },
-  { id:'hen-white',type:'chicken',name:'白羽鸡',action:'抓鸡',item:'poultry',amount:1,x:-51.45,z:-59.55,radius:1.68 },
-  { id:'hen-russet',type:'chicken',name:'栗羽鸡',action:'抓鸡',item:'poultry',amount:1,x:-48.61,z:-59.57,radius:1.68 },
-  { id:'hen-speckled',type:'chicken',name:'斑羽鸡',action:'抓鸡',item:'poultry',amount:1,x:-45.16,z:-62.32,radius:1.68 },
-  { id:'herd-meadow',type:'herd',name:'向阳草甸',action:'引羊去草甸',x:-65.4,z:-66.7,radius:2.50 },
-  { id:'herd-creek',type:'herd',name:'石槽饮水处',action:'引羊去饮水处',x:-68.8,z:-71.6,radius:2.50 },
-  { id:'herd-fold',type:'herd',name:'北边羊栏',action:'引羊回羊栏',x:-64.2,z:-74,radius:2.50 },
+  { id:'pasture-nest',type:'forage',coop:true,item:'egg',amount:2,name:'West Nest',action:'Collect eggs from the west nest',x:-51.5,z:-62.95,radius:2.55 },
+  { id:'pasture-nest-2',type:'forage',coop:true,item:'egg',amount:2,name:'East Nest',action:'Collect eggs from the east nest',x:-47.6,z:-62.95,radius:2.55 },
+  { id:'hen-white',type:'chicken',name:'White Hen',action:'Catch the hen',item:'poultry',amount:1,x:-51.45,z:-59.55,radius:1.68 },
+  { id:'hen-russet',type:'chicken',name:'Russet Hen',action:'Catch the hen',item:'poultry',amount:1,x:-48.61,z:-59.57,radius:1.68 },
+  { id:'hen-speckled',type:'chicken',name:'Speckled Hen',action:'Catch the hen',item:'poultry',amount:1,x:-45.16,z:-62.32,radius:1.68 },
+  { id:'herd-meadow',type:'herd',name:'Sunny Meadow',action:'Lead the flock to the meadow',x:-65.4,z:-66.7,radius:2.50 },
+  { id:'herd-creek',type:'herd',name:'Stone Trough',action:'Lead the flock to the trough',x:-68.8,z:-71.6,radius:2.50 },
+  { id:'herd-fold',type:'herd',name:'North Sheep Pen',action:'Lead the flock back to the pen',x:-64.2,z:-74,radius:2.50 },
 ];
 
 export const highlandPaths = [mountainRoute,westRanchRoad];
@@ -169,8 +169,8 @@ function makeBoard(scene,props,ground,x,z,title,subtitle) {
   ctx.fillStyle='#d8bf91';ctx.fillRect(0,0,512,180);
   ctx.strokeStyle='#866b54';ctx.lineWidth=7;ctx.strokeRect(15,15,482,150);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#4b4b3d';
-  ctx.font='bold 65px PingFang SC, sans-serif';ctx.fillText(title,256,71,428);
-  ctx.font='500 25px PingFang SC, sans-serif';ctx.fillText(subtitle,256,131,428);
+  ctx.font='bold 65px Georgia, serif';ctx.fillText(title,256,71,428);
+  ctx.font='500 25px Georgia, serif';ctx.fillText(subtitle,256,131,428);
   const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
   const face=new THREE.Mesh(new THREE.PlaneGeometry(1.48,.521),new THREE.MeshStandardMaterial({map,roughness:.86}));
   face.position.set(0,1.25,.118);base.add(face);
@@ -182,7 +182,7 @@ export function buildHobbyWorkshop({scene,props,ground,house,solid}) {
   house(x,z-2.43,{w:4.25,d:2.58,h:2.43,wall:'#c5a58c',roof:'#507976',trim:'#ecce9e',
     door:'#547b6f',shutter:'#678a7c',role:'hobbies',arch:true});
   const signX=x-1.65,signZ=z+.63,yaw=.56;
-  makeBoard(scene,props,ground,signX,signZ,name,'沿小路进工坊 ↗').rotation.y=yaw;
+  makeBoard(scene,props,ground,signX,signZ,name,'Workshop entrance ↗').rotation.y=yaw;
   solid(signX,signZ,.79,.091,yaw);
 }
 
@@ -349,7 +349,7 @@ export function buildHighlands({scene,props,ground,house,solid,points}) {
   solid(-70,-71.5,.755,.336);
   sheepShelter(scene,props,ground,solid,{x:-64.24,z:-76.12,w:1.92,d:.94,height:1.03});
   sheepShelter(scene,props,ground,solid,{x:-78.2,z:-79.6,w:2.25,d:1.28,height:1.30});
-  const notices=[[-44.05,-56.25,'杉杉鸡舍','沿小路入内慢走',.28],[-57.59,-65.16,'高地牧场','来看羊群吧',.48]];
+  const notices=[[-44.05,-56.25,'Shanshan’s Coop','Walk slowly down the path',.28],[-57.59,-65.16,'Highland Pasture','Come see the sheep',.48]];
   for(const [x,z,title,tag,yaw] of notices) {
     makeBoard(scene,props,ground,x,z,title,tag).rotation.y=yaw;
     solid(x,z,.79,.091,yaw);

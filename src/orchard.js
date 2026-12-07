@@ -5,11 +5,11 @@ import { orchardGrowth } from './orchard-growth.js';
 const smooth=(a,b,y)=>THREE.MathUtils.smoothstep(y,a,b);
 const TAU=Math.PI*2;
 const plots=[
-  {id:'apple',label:'苹果区',tree:'苹果树',signAt:[-78.25,-87.93],x:-77.1,z:-93.0,rx:6.45,rz:5.85,level:5.1,
+  {id:'apple',label:'Apple Grove',tree:'Apple Tree',signAt:[-78.25,-87.93],x:-77.1,z:-93.0,rx:6.45,rz:5.85,level:5.1,
     colors:['#798f59','#91a36c','#a4a975','#718557'],soil:'#a39367',fruit:['#c8645a','#d38a6c','#b65458'],young:'#88a46e'},
-  {id:'cherry',label:'车厘子区',tree:'车厘子树',signAt:[-67.05,-100.18],x:-68.3,z:-104.4,rx:6.0,rz:5.43,level:6.3,
+  {id:'cherry',label:'Cherry Grove',tree:'Cherry Tree',signAt:[-67.05,-100.18],x:-68.3,z:-104.4,rx:6.0,rz:5.43,level:6.3,
     colors:['#768666','#8d9572','#9b987d','#80906e'],soil:'#9e8e76',fruit:['#ac556c','#b7647d','#934358'],young:'#97a96d'},
-  {id:'lemon',label:'柠檬区',tree:'柠檬树',signAt:[-91.72,-85.89],x:-91.0,z:-90.4,rx:6.35,rz:5.65,level:3.55,
+  {id:'lemon',label:'Lemon Grove',tree:'Lemon Tree',signAt:[-91.72,-85.89],x:-91.0,z:-90.4,rx:6.35,rz:5.65,level:3.55,
     colors:['#81996f','#9bab80','#b1ad72','#748b67'],soil:'#ae9871',fruit:['#dcc572','#ead47d','#d9b85d'],young:'#a9af6f'},
 ];
 const Pasture={ left:-81.5,right:-61.5,top:-82,bottom:-63.5 };
@@ -22,7 +22,7 @@ function pointInPlot(plot,x,z) {
 export function orchardRegion(x,z) {
   const plot=plots.find(plot=>pointInPlot(plot,x,z));
   if(plot)return plot.label;
-  return x>-100&&x<-58.7&&z>-113.5&&z<-82.3 ? '种植园' : '';
+  return x>-100&&x<-58.7&&z>-113.5&&z<-82.3 ? 'Orchard' : '';
 }
 export const orchardZones=plots.map(({id,label,x,z,rx,rz})=>({
   id,item:id,label,center:[x,z],outline:[[x-rx,z-rz],[x+rx,z-rz],[x+rx,z+rz],[x-rx,z+rz]],
@@ -141,7 +141,7 @@ function mulchSurface(ground,x,z,color,variation) {
 function sign(ground,plot,parent,props,solid) {
   const [x,z]=plot.signAt;
   const board=new THREE.Group();
-  board.name='果区路牌 · '+plot.label;
+  board.name='Orchard Sign · '+plot.label;
   board.position.set(x,ground(x,z),z);
   parent.add(board);
   props.add(board,[part(props.wood,'#856d55',[-.45,.48,0],[.088,1.03,.091]),part(props.wood,'#91765a',[.45,.48,0],[.086,1.05,.085]),
@@ -153,7 +153,7 @@ function sign(ground,plot,parent,props,solid) {
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#d7bb8e';ctx.fillRect(0,0,468,152);
   ctx.strokeStyle='#a18863';ctx.lineWidth=7;ctx.strokeRect(13,13,441,126);
-  ctx.font='bold 68px PingFang SC, sans-serif';ctx.fillStyle='#544e3d';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 68px Georgia, serif';ctx.fillStyle='#544e3d';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(plot.label,234,74,427);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   const face=new THREE.Mesh(new THREE.PlaneGeometry(1.061,.35),new THREE.MeshStandardMaterial({map:texture,roughness:.92}));
@@ -237,7 +237,7 @@ function addHedge(parent,props,ground,solid,inRoute) {
 function orchardGate(parent,ground,props,solid,x,z,heading) {
   const base=ground(x,z);
   const gate=new THREE.Group();
-  gate.name='种植园入口';
+  gate.name='Orchard Entrance';
   gate.position.set(x,base,z);
   gate.rotation.y=heading;
   parent.add(gate);
@@ -263,7 +263,7 @@ function fruitBatch(parent,props,entries) {
   material.userData.paintSurface='sculpted';
   const count=entries.reduce((total,{fruit})=>total+fruit.length,0);
   const fruitMesh=new THREE.InstancedMesh(props.fruit,material,count);
-  fruitMesh.name='种植园 · 独立果树结果';
+  fruitMesh.name='Orchard · Individual Tree Fruit';
   fruitMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   fruitMesh.castShadow=true;
   fruitMesh.receiveShadow=true;
@@ -313,7 +313,7 @@ function fruitBatch(parent,props,entries) {
 
 function pinePatch(scene,props,ground,solid) {
   const grove=new THREE.Group();
-  grove.name='松茸林·常驻松树';
+  grove.name='Matsutake Grove · Mature Pines';
   scene.add(grove);
   const mature=[[-50.21,-80.04,1.0],[-52.47,-81.63,.77],[-47.42,-81.68,.70]];
   const tones=['#536f5a','#62785a','#718465','#7f8a69','#5f7c68'];
@@ -338,12 +338,12 @@ function pinePatch(scene,props,ground,solid) {
 
 export function buildOrchard({scene,props,ground,solid}) {
   const orchard=new THREE.Group();
-  orchard.name='种植园';
+  orchard.name='Orchard';
   scene.add(orchard);
   const harvest=[];
   const inRoute=routeBuffer();
   const hedge=new THREE.Group();
-  hedge.name='种植园 · 低浆果篱';
+  hedge.name='Orchard · Low Berry Hedge';
   orchard.add(hedge);
   addHedge(hedge,props,ground,solid,inRoute);
   orchardGate(orchard,ground,props,solid,-65.8,-88.3,-1.62);

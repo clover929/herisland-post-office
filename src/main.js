@@ -74,9 +74,9 @@ const frame = {
 };
 
 const dayPlan = {
-  morning: { name: '上午', time: '08:00', icon: 'leaf', title: '在岛上采集食材', next: '进入下午' },
-  afternoon: { name: '下午', time: '14:00', icon: 'mail', title: '去邮局收信', next: '进入晚上' },
-  evening: { name: '晚上', time: '18:30', icon: 'dinner', title: '为客人准备晚餐', next: '结束今天' },
+  morning: { name: 'Morning', time: '08:00', icon: 'leaf', title: 'Forage around the island', next: 'Start the afternoon' },
+  afternoon: { name: 'Afternoon', time: '14:00', icon: 'mail', title: 'Pick up mail at the post office', next: 'Start the evening' },
+  evening: { name: 'Evening', time: '18:30', icon: 'dinner', title: 'Cook dinner for the guests', next: 'End the day' },
 };
 
 let world;
@@ -138,16 +138,16 @@ function toast(message, warning = false) {
 }
 
 function forecastDescription(forecast) {
-  const weather = forecast.weather === 'sunny' ? '晴天信多，林间和海边的收获少些。' : '雨天晚餐客人更多，记得备菜。';
-  const tide = forecast.tide === 'low' ? '退潮可拾更多蛤蜊。' : '涨潮会淹没外侧滩涂。';
+  const weather = forecast.weather === 'sunny' ? 'Expect more mail on sunny days and fewer finds in the woods and on the beach.' : 'More guests come on rainy evenings. Plan ahead in the kitchen.';
+  const tide = forecast.tide === 'low' ? 'Look for more clams at low tide.' : 'High tide covers the outer flats.';
   return weather + tide;
 }
 
 function updateForecast() {
   const forecast = forecastDate === 'today' ? getForecast(state) : state.nextForecast;
-  $('weather').textContent = forecast.weather === 'sunny' ? '晴天' : '雨天';
+  $('weather').textContent = forecast.weather === 'sunny' ? 'Sunny' : 'Rainy';
   $('weather-icon').setAttribute('href', forecast.weather === 'sunny' ? '#i-sun' : '#i-rain');
-  $('tide').textContent = forecast.tide === 'low' ? '退潮' : '涨潮';
+  $('tide').textContent = forecast.tide === 'low' ? 'Low tide' : 'High tide';
   $('forecast-note').textContent = forecastDescription(forecast);
   for (const button of $('forecast-tabs').querySelectorAll('button')) {
     const selected = button.dataset.forecast === forecastDate;
@@ -158,8 +158,8 @@ function updateForecast() {
 
 function updateHud() {
   const phase = dayPlan[state.phase];
-  $('day-label').textContent = '第 ' + state.day + ' 天';
-  $('clock-label').textContent = phase.name + ' · ' + phase.time;
+  $('day-label').textContent = 'Day ' + state.day;
+  $('clock-label').textContent = phase.time;
   $('clock-icon').setAttribute('href', state.phase === 'evening' ? '#i-moon' : '#i-sun');
   $('coins').textContent = state.coins;
   $('itinerary-progress').textContent = phase.name;
@@ -168,9 +168,9 @@ function updateHud() {
   $('advance-text').textContent = phase.next;
   for (const step of $('phase-strip').children) step.classList.toggle('active', step.dataset.phase === state.phase);
   const descriptions = {
-    morning: '去高坡果园采果，或在静水湖畔钓鱼。青松山的松茸长在松树下。',
-    afternoon: '已处理 ' + Object.keys(state.letters).length + ' / ' + getLetters(state).length + ' 封来信。每封信有 2 贝币工钱。',
-    evening: '已招待 ' + state.served + ' / ' + guestCount(state) + ' 位客人。厨房和餐厅都在邮局。',
+    morning: 'Pick fruit at Hillside Orchard or fish at Stillwater Lake. Look for matsutake under the pines on Pinecrest Mountain.',
+    afternoon: 'Answered ' + Object.keys(state.letters).length + ' / ' + getLetters(state).length + ' letters. You earn 2 shells for each reply.',
+    evening: 'Served ' + state.served + ' / ' + guestCount(state) + ' guests. The kitchen and café are in the post office.',
   };
   $('task-description').textContent = descriptions[state.phase];
   updateForecast();
@@ -221,41 +221,41 @@ function region() {
   const { x, z } = world?.playerMapPose ?? frame;
   const place = (kind, location) => ({ title: REGION_NAMES[kind], location });
   const distance = (point) => Math.hypot(x - point.x, z - point.z);
-  if (frame.sailing) return place('sea', '帆船上');
+  if (frame.sailing) return place('sea', 'Aboard the sailboat');
   const nearHome = world?.points.find((point) => point.type === 'home' && distance(point) < 3.2);
   if (nearHome) return place('town', nearHome.name);
-  if (x > 12 && z > 4) return place('harbor', '港口');
-  if (world?.inCoop(x, z)) return place('ranch', '杉杉的鸡舍');
+  if (x > 12 && z > 4) return place('harbor', 'Harbor');
+  if (world?.inCoop(x, z)) return place('ranch', 'Shanshan’s Chicken Coop');
   const nearbyHobby = world?.points.find((point) => point.type === 'hobbies' && distance(point) < 2.8);
   if (nearbyHobby) return place('town', nearbyHobby.name);
   const orchard = world?.orchardRegion?.(x, z);
   if (orchard) return place('orchard', orchard);
-  if (world?.inPasture(x, z)) return place('ranch', '羊群草场');
+  if (world?.inPasture(x, z)) return place('ranch', 'Sheep meadow');
   const ranchHouse = world?.points.find((point) => point.type === 'ranch' && distance(point) < 5);
-  if (ranchHouse) return place('ranch', '牧羊人小屋旁');
+  if (ranchHouse) return place('ranch', 'By the Shepherd’s Cottage');
   if (world?.inSports?.(x, z)) {
     const stage = world.points.find((point) => point.type === 'contest');
-    return place('sports', stage && distance(stage) < 5 ? '露天舞台前' : '青松山北侧');
+    return place('sports', stage && distance(stage) < 5 ? 'By the Outdoor Stage' : 'North of Pinecrest Mountain');
   }
-  if (z < -59) return place('mountain', '山地步道');
-  if (x < -5 && z > 11) return place('beach', '沙滩');
-  if (z < -37 && x < -38) return place('cliff', '西岸海崖');
-  if (z < -46 && x < -25) return place('hill', '丘陵步道');
-  if (x < -25 && Math.hypot(x + 31, z + 43) < 7) return place('waterfall', '瀑布旁');
-  if (x < -11 && Math.hypot(x + 20, z + 41) < 15) return place('lake', '湖畔');
-  if (x >= -11 && z < -30) return place('river', '河畔');
-  if (z < -21 && z > -31 && x > -19 && x < -5) return place('garden', '菜园旁');
-  if (z < -8 && x < -5) return place('forest', '森林');
-  if (x < -8 && z < 5) return place('town', '商店旁');
-  return place('town', Math.hypot(x, z - 1) < 8 ? '邮局旁' : '小镇');
+  if (z < -59) return place('mountain', 'Mountain trail');
+  if (x < -5 && z > 11) return place('beach', 'Sandy shore');
+  if (z < -37 && x < -38) return place('cliff', 'West coast cliffs');
+  if (z < -46 && x < -25) return place('hill', 'Hillside trail');
+  if (x < -25 && Math.hypot(x + 31, z + 43) < 7) return place('waterfall', 'By the falls');
+  if (x < -11 && Math.hypot(x + 20, z + 41) < 15) return place('lake', 'Lakeshore');
+  if (x >= -11 && z < -30) return place('river', 'Riverbank');
+  if (z < -21 && z > -31 && x > -19 && x < -5) return place('garden', 'By the garden');
+  if (z < -8 && x < -5) return place('forest', 'Woodland');
+  if (x < -8 && z < 5) return place('town', 'By the General Store');
+  return place('town', Math.hypot(x, z - 1) < 8 ? 'By the post office' : 'Town center');
 }
 
 function updateRegionLabels() {
   const area = region();
   for (const [id, label] of [
     ['region-heading', area.title],
-    ['region-name', area.location === '邮局旁' ? '岛屿邮局' : area.location],
-    ['map-location', `你在${area.title}`],
+    ['region-name', area.location === 'By the post office' ? 'Island Post Office' : area.location],
+    ['map-location', `You are in ${area.title}`],
   ]) {
     const node = $(id);
     if (node.textContent !== label) node.textContent = label;
@@ -268,15 +268,15 @@ function updateLocation() {
   if (activePoint) {
     const point = activePoint;
     const labels = {
-      post: '进入邮局', shop: '进入商店', dock: frame.sailing ? '靠岸下船' : '码头 · 出港钓鱼',
-      forage: '采集' + (ITEMS[point.item]?.name || ''), fish: '抛竿海钓',
-      npc: '和' + point.name + '聊聊',
+      post: 'Enter the post office', shop: 'Enter the store', dock: frame.sailing ? 'Go ashore' : 'Pier · Sail out to fish',
+      forage: 'Gather ' + (ITEMS[point.item]?.name || ''), fish: 'Cast your line',
+      npc: 'Talk to ' + point.name,
     };
     const nestLocked = point.coop && !ranchStatus(state).permission;
     const days = point.area === 'orchard' ? forageStatus(state, point).days : 0;
     const orchardAction = point.area === 'orchard' ? (days ?
-      ITEMS[point.item].name + ' · ' + days + ' 天后成熟' : '采摘' + ITEMS[point.item].name) : '';
-    $('interact-text').textContent = nestLocked ? '先与杉杉商量采蛋' :
+      ITEMS[point.item].name + ' · ' + days + ' days to ripen' : 'Pick ' + ITEMS[point.item].name) : '';
+    $('interact-text').textContent = nestLocked ? 'Ask Shanshan about gathering eggs' :
       orchardAction || point.action || labels[point.type] || point.name;
   }
   updateActivityGuides();
@@ -291,21 +291,21 @@ function updateActivityGuides() {
     const ready = target && distance <= rangeFor(target);
     $('sailing-fish').disabled = !ready;
     $('sailing-course').textContent = target ?
-      (ready ? target.name + ' · 可以抛竿' : `向${bearingTo(target)}驶往${target.name} · ${Math.ceil(distance)} 米`) :
-      '今日海上钓点已钓完，可回码头。';
+      (ready ? target.name + ' · Ready to cast' : `Sail ${bearingTo(target)} to ${target.name} · ${Math.ceil(distance)} m`) :
+      'You’ve fished at every sea spot today. You can return to the pier.';
   }
   const next = frame.herding && world?.points.find(({ id }) => id === frame.herding.nextId);
   const herd = $('herding-guide');
   herd.hidden = !next;
   if (next) {
     const distance = pointDistance(next);
-    const guidance = distance <= rangeFor(next) ? '' : ` · ${bearingTo(next)} ${Math.ceil(distance)} 米`;
-    herd.textContent = `放牧 ${frame.herding.completed} / 3 · 下一站 ${next.name}${guidance}`;
+    const guidance = distance <= rangeFor(next) ? '' : ` · ${bearingTo(next)} ${Math.ceil(distance)} m`;
+    herd.textContent = `Herding ${frame.herding.completed}/3 · Next stop ${next.name}${guidance}`;
   }
 }
 
 function bearingTo(target) {
-  const directions = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+  const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const angle = Math.atan2(target.x - frame.x, frame.z - target.z);
   return directions[(Math.round(angle * 4 / Math.PI) + 8) % 8];
 }
@@ -329,7 +329,7 @@ function updateLakeFishing(now = Date.now()) {
   const progress = Math.max(0, Math.min(1, (now - job.startedAt) / (job.readyAt - job.startedAt)));
   frame.lakeFishing = { pointId: job.pointId, progress };
   lakeGuide.hidden = false;
-  const countdown = Math.ceil((job.readyAt - now) / 1000) + ' 秒';
+  const countdown = Math.ceil((job.readyAt - now) / 1000) + ' sec';
   if (lakeTime.textContent !== countdown) lakeTime.textContent = countdown;
   lakeProgress.value = progress;
 }
@@ -348,7 +348,7 @@ function quantity(value) {
 }
 
 function ingredients(list) {
-  return Object.entries(list).map(([id, count]) => ITEMS[id].name + ' × ' + count).join('、');
+  return Object.entries(list).map(([id, count]) => ITEMS[id].name + ' × ' + count).join(', ');
 }
 
 function canAfford(list) {
@@ -356,7 +356,7 @@ function canAfford(list) {
 }
 
 function tabs(options, active) {
-  return '<div class="tabbar" aria-label="面板选项">' + options.map(([id, label]) =>
+  return '<div class="tabbar" aria-label="Panel options">' + options.map(([id, label]) =>
     '<button type="button" data-action="tab" data-value="' + id + '" aria-pressed="' + (id === active) +
       '" class="' + (id === active ? 'active' : '') + '">' + label + '</button>').join('') + '</div>';
 }
@@ -364,156 +364,162 @@ function tabs(options, active) {
 function bagContent() {
   const inventory = Object.entries(ITEMS).map(([id, item]) => {
     const expiry = getStockBatches(state, id).map(({ quantity: portions, expiresDay }) =>
-      portions + ' 份 · 第 ' + expiresDay + ' 天清晨到期').join(' ｜ ');
-    return row(item.name, expiry || '当前 0 份 · 最多存放两天', quantity(state.stock[id]));
+      `${portions} ${portions === 1 ? 'portion' : 'portions'} · Expires at dawn on Day ${expiresDay}`).join(' · ');
+    return row(item.name, expiry || '0 portions · Keeps up to two days', quantity(state.stock[id]));
   }).join('');
   const prepared = Object.entries(RECIPES).filter(([id]) => state.dishes[id] > 0).map(([id, recipe]) =>
-    row(recipe.name, '邮局餐厅', quantity(state.dishes[id]))).join('');
-  return '<p class="panel-intro">食材在获得当天和次日可用，使用时优先扣除最早到期的一批。</p><div class="compact-grid">' + inventory + '</div><h3 class="section-caption">做好的菜</h3><div class="rows">' +
-    (prepared || '<p class="empty-note">可以在邮局厨房备菜。</p>') + '</div>';
+    row(recipe.name, 'Post Office Café', quantity(state.dishes[id]))).join('');
+  return '<p class="panel-intro">Use ingredients on the day you get them or the next day. The oldest portions are used first.</p><div class="compact-grid">' + inventory + '</div><h3 class="section-caption">Prepared dishes</h3><div class="rows">' +
+    (prepared || '<p class="empty-note">Prep food in the post office kitchen.</p>') + '</div>';
 }
 
 function journalContent(tab) {
   if (tab === 'ranch') {
     const ranch = ranchStatus(state);
-    const last = ranch.lastCoopDay === null ? '还没去过鸡舍' : '上次到访第 ' + ranch.lastCoopDay + ' 天';
+    const last = ranch.lastCoopDay === null ? 'No coop visits yet' : 'Last visit on Day ' + ranch.lastCoopDay;
     return '<div class="rows">' +
-      row('牧场经验', '已放牧 ' + ranch.flocks + ' 次 · 收集鸡蛋 ' + ranch.eggs + ' 枚 · 结算鸡 ' + ranch.chickens + ' 只',
+      row('Pasture XP', 'Herding sessions ' + ranch.flocks + ' · Eggs collected ' + ranch.eggs + ' · Chickens checked out ' + ranch.chickens,
         quantity(ranch.experience)) +
-      row('鸡舍内移速 +' + ranch.bonus + '%', last + '。每次实践 +5%，最多 +50%。每连续两整天缺席扣 10%。', '') +
-      row('今日放牧', ranch.tending ? '已走过 ' + ranch.stops + ' / 3 处标记' :
-        ranch.stops === ranch.totalStops ? '羊群已回圈' : '可以找牧羊人阿禾带羊出发', '') + '</div>';
+      row('Coop movement speed +' + ranch.bonus + '%', last + '. Each practice adds 5%, up to 50%. The bonus drops by 10% for every two full days away.', '') +
+      row('Today’s herding', ranch.tending ? 'Visited ' + ranch.stops + ' / 3 markers' :
+        ranch.stops === ranch.totalStops ? 'The sheep are back in the pen' : 'Ask Ahe the shepherd to take the flock out', '') + '</div>';
   }
   if (tab === 'training') {
     const programs = Object.entries(OUTDOORS).map(([id, course]) => {
       const progress = outdoorProgress(state, id);
       const streak = progress.day >= state.day - 1 ? progress.streak : 0;
-      return row(course.name, (progress.invited ? '获得邀请' : '连续交流 ' + streak + ' / 3 天') +
-        ' · 练习 ' + progress.lessons + ' / 5 次 · 参加 ' + progress.outings + ' 次', '');
+      return row(course.name, (progress.invited ? 'Invited' : 'Consecutive chats ' + streak + ' / 3 days') +
+        ' · Lessons ' + progress.lessons + ' / 5 · Outings ' + progress.outings, '');
     });
     const interests = hobbySummary(state).filter(({ progress }) => progress > 0)
-      .map(({ name, progress, metProfessor }) => row(name, progress + ' / 100 经验' + (metProfessor ? ' · 已与教授交流' : ''), ''));
+      .map(({ name, progress, metProfessor }) => row(name, progress + ' / 100 XP' + (metProfessor ? ' · Met the professor' : ''), ''));
     return '<div class="rows">' + [...programs, ...interests].join('') + '</div>';
   }
   if (!state.journal.length && !state.lastDay) {
-    return '<p class="empty-note">在岛上和海上遇见的故事，以及最近一天的经营记录，会留在这里。</p>';
+    return '<p class="empty-note">Find your stories from land and sea here, along with a record of your last day at work.</p>';
   }
   const stories = state.journal.slice().reverse().map((entry) =>
-    '<article class="letter-paper"><div class="journal-day">第 ' + text(entry.day) + ' 天 · ' + text(entry.category || '海上发现') + '</div><h3>' +
+    '<article class="letter-paper"><div class="journal-day">Day ' + text(entry.day) + ' · ' + text(entry.category || 'Sea discovery') + '</div><h3>' +
     text(entry.title) + '</h3><p>' + text(entry.body) + '</p></article>').join('');
-  const past = state.lastDay ? '<h3 class="section-caption">最近一天</h3><p>' +
+  const past = state.lastDay ? '<h3 class="section-caption">Last day on the island</h3><p>' +
     text(daySummary(state.lastDay)) + '</p>' : '';
   return stories + past;
 }
 
 function shopContent() {
-  const selected = tabs([['buy', '买食材'], ['trade', '以物换物']], panelTab);
+  const selected = tabs([['buy', 'Buy ingredients'], ['trade', 'Barter']], panelTab);
   if (panelTab === 'trade') {
-    return selected + '<p class="panel-intro">带来采到的食材，可以换做饭用的米。</p><div class="rows">' +
-      Object.values(TRADES).map((offer) => row(ingredients(offer.give) + ' 换 ' + ingredients(offer.receive),
-        '背包里有 ' + ingredients(Object.fromEntries(Object.keys(offer.give).map((id) => [id, state.stock[id]]))),
-        button('交换', 'trade', offer.id, false, !canAfford(offer.give)))).join('') + '</div>';
+    return selected + '<p class="panel-intro">Trade ingredients you’ve gathered for rice.</p><div class="rows">' +
+      Object.values(TRADES).map((offer) => row(ingredients(offer.give) + ' for ' + ingredients(offer.receive),
+        'In your bag: ' + ingredients(Object.fromEntries(Object.keys(offer.give).map((id) => [id, state.stock[id]]))),
+        button('Trade', 'trade', offer.id, false, !canAfford(offer.give)))).join('') + '</div>';
   }
-  return selected + '<p class="panel-intro">你有 ' + state.coins + ' 贝币。商店每天补一次货。</p><div class="rows">' +
+  return selected + '<p class="panel-intro">You have ' + state.coins + ' shells. Stock is replenished daily.</p><div class="rows">' +
     Object.entries(ITEMS).map(([id, item]) => {
       const remaining = shopRemaining(state, id);
-      return row(item.name, '剩余 ' + remaining + ' 份 · 背包里有 ' + state.stock[id] + ' 份',
-        button(item.price + ' 贝币购买', 'buy', id, false, !remaining || state.coins < item.price));
+      return row(item.name, 'In stock: ' + remaining + ' · In your bag: ' + state.stock[id],
+        button(item.price + ' shells · Buy', 'buy', id, false, !remaining || state.coins < item.price));
     }).join('') + '</div>';
 }
 
 function mailContent() {
   if (state.phase !== 'afternoon') {
-    return '<p class="empty-note">' + (state.phase === 'morning' ? '邮局下午开始收信。现在可以先去厨房备菜。' :
-      '今天的邮局已经打烊，餐厅正在接待客人。') + '</p>';
+    return '<p class="empty-note">' + (state.phase === 'morning' ? 'Mail arrives in the afternoon. You can prep food in the kitchen in the meantime.' :
+      'The post office has closed for the day. The café is serving dinner.') + '</p>';
   }
   const letters = getLetters(state);
   const letter = letters.find(({ id }) => id === selectedLetter);
   if (!letter) {
-    return '<p class="panel-intro">今日来信 ' + letters.length + ' 封 · 已领工钱 ' + salary(state) +
-      ' 贝币</p><div class="rows">' + letters.map((entry) => row(entry.title,
-        entry.sender + ' · ' + (entry.type === 'daily' ? '岛民来信' : '名人馆来信') +
-        (state.letters[entry.id] ? ' · 已处理' : ''), button('读信', 'read-letter', entry.id))).join('') + '</div>';
+    return '<p class="panel-intro">Today’s letters: ' + letters.length + ' · Earned: ' + salary(state) +
+      ' shells</p><div class="rows">' + letters.map((entry) => row(entry.title,
+        entry.sender + ' · ' + (entry.type === 'daily' ? 'Island mail' : 'Hall of Fame letter') +
+        (state.letters[entry.id] ? ' · Answered' : ''), button('Read', 'read-letter', entry.id))).join('') + '</div>';
   }
   const recorded = state.letters[letter.id];
   const isFamous = letter.type === 'famous';
-  const letterTop = button('回到信箱', 'letter-list') + '<article class="letter-paper"><div class="letter-header">' +
-    text(letter.sender) + ' · ' + (isFamous ? '名人馆来信' : '岛民来信') + '</div><h3>' + text(letter.title) +
+  const letterTop = button('Back to inbox', 'letter-list') + '<article class="letter-paper"><div class="letter-header">' +
+    text(letter.sender) + ' · ' + (isFamous ? 'Hall of Fame letter' : 'Island mail') + '</div><h3>' + text(letter.title) +
     '</h3><p>' + text(letter.body) + '</p></article>';
   if (recorded) {
     const response = isFamous ? '<p class="reply-text">' + text(letter.fact) + '</p>' +
-      profileLinks(letter) : '<p class="reply-text">你的回信　' + text(recorded) + '</p>';
+      profileLinks(letter) : '<p class="reply-text">Your reply: ' + text(recorded) + '</p>';
     return letterTop + response;
   }
   if (isFamous) return letterTop + famousChoices(letter, 'reply');
-  return letterTop + '<p class="letter-question">你想怎么回信？</p><div class="choice-list">' +
+  return letterTop + '<p class="letter-question">How would you like to reply?</p><div class="choice-list">' +
     letter.replies.map((choice) => button(choice, 'reply', choice)).join('') + '</div>';
 }
 
 function profileLinks(profile) {
   const links = profile.sources || [{ url: profile.source, label: profile.sourceLabel }];
   return '<div class="hall-links">' + links.map(({ url, label }) =>
-    '<a href="' + text(url) + '" target="_blank" rel="noopener noreferrer">' + text(label || '资料来源') + '</a>'
+    '<a href="' + text(url) + '" target="_blank" rel="noopener noreferrer">' + text(label || 'Source') + '</a>'
   ).join('') + '</div>';
 }
 
 function famousChoices(letter, action) {
   return '<p class="letter-question">' + text(letter.question) + '</p><div class="choice-list">' +
     letter.choices.map((choice) => button(choice, action, choice)).join('') + '</div>' +
-    '<div class="panel-bottom-buttons">' + button('问一条线索', action, 'hint') +
-    button('请寄信人介绍', action, 'reveal') + '</div>';
+    '<div class="panel-bottom-buttons">' + button('Ask for a clue', action, 'hint') +
+    button('Reveal the recipient', action, 'reveal') + '</div>';
 }
 
 function hallContent() {
   const profile = HALL_PROFILES.find(({ slug }) => slug === selectedProfile);
   if (profile) {
-    const back = button('回到名人馆', 'hall-list');
+    const back = button('Back to Hall of Fame', 'hall-list');
     if (!practiceLetter) {
       return back + '<article class="letter-paper"><div class="letter-header">' + text(profile.field) +
         '</div><h3>' + text(profile.name) + '</h3><p>' + text(profile.bio) + '</p>' +
-        profileLinks(profile) + '</article>' + button('重读这封信', 'hall-practice', profile.slug, true);
+        profileLinks(profile) + '</article>' + button('Read a letter addressed to her', 'hall-practice', profile.slug, true);
     }
     const letter = fameLetter(profile);
     return back + '<article class="letter-paper"><div class="letter-header">' + text(letter.sender) +
-      ' · 名人馆来信</div><h3>' + text(letter.title) + '</h3><p>' + text(letter.body) + '</p></article>' +
+      ' · Hall of Fame letter</div><h3>' + text(letter.title) + '</h3><p>' + text(letter.body) + '</p></article>' +
       (practiceComplete ? '<p class="reply-text">' + text(letter.fact) + '</p>' + profileLinks(letter) :
         famousChoices(letter, 'practice-reply'));
   }
 
   const count = Object.keys(state.fameArchive).length;
-  return '<p class="panel-intro">' + HALL_PROFILES.length + ' 位女性 · 已读信 ' + count +
-    ' 封。可以随时查阅资料，也可抽一封未读的信。</p><input id="hall-search" class="hall-search" type="search" ' +
-    'aria-label="搜索姓名、领域或职业" placeholder="搜索姓名、领域或职业" value="' + text(hallQuery) + '">' +
-    '<div class="panel-intro">' + button('抽一封未读的信', 'hall-draw', '', true, count >= HALL_PROFILES.length) +
+  return '<p class="panel-intro">' + HALL_PROFILES.length + ' women · ' + count +
+    ' letters read. Browse the profiles or draw an unread letter.</p><input id="hall-search" class="hall-search" type="search" ' +
+    'aria-label="Search by name, field, or occupation" placeholder="Search by name, field, or occupation" value="' + text(hallQuery) + '">' +
+    '<div class="panel-intro">' + button('Draw an unread letter', 'hall-draw', '', true, count >= HALL_PROFILES.length) +
     '</div><div id="hall-results" class="hall-list">' + hallResults() + '</div>';
 }
 
+function hallSearchText(value) {
+  return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    .replaceAll('ł', 'l').replaceAll('ø', 'o').replace(/['’]/g, '')
+    .replace(/[\s-]+/g, ' ').trim();
+}
+
 function hallResults() {
-  const query = hallQuery.trim().toLowerCase();
+  const query = hallSearchText(hallQuery);
   return HALL_PROFILES.filter((profile) => [profile.name, profile.slug, profile.field, profile.occupation]
-    .some((value) => value.toLowerCase().includes(query))).map((profile) =>
+    .some((value) => hallSearchText(value).includes(query))).map((profile) =>
     '<button class="secondary hall-person" type="button" data-action="hall-profile" data-value="' +
     text(profile.slug) + '"><strong>' + text(profile.name) + '</strong><small>' + text(profile.field) +
-    (state.fameArchive[profile.slug] ? ' · 已读信' : '') + '</small></button>'
-  ).join('') || '<p class="empty-note">没有找到匹配的人物。</p>';
+    (state.fameArchive[profile.slug] ? ' · Letter read' : '') + '</small></button>'
+  ).join('') || '<p class="empty-note">No matching profiles.</p>';
 }
 
 function kitchenContent() {
-  return '<p class="panel-intro">可以在操作台提前备菜。今晚预计有 ' + guestCount(state) +
-    ' 位客人。</p><div class="panel-bottom-buttons">' + button('进入操作台', 'open-counter', '', true) + '</div>';
+  return '<p class="panel-intro">You can prep food at the counter. Tonight’s expected guests: ' + guestCount(state) +
+    '.</p><div class="panel-bottom-buttons">' + button('Open the counter', 'open-counter', '', true) + '</div>';
 }
 
 function dinnerContent() {
-  if (state.phase !== 'evening') return '<p class="empty-note">餐厅 18:30 开门，今晚预计有 ' +
-    guestCount(state) + ' 位客人。</p>';
-  return '<p class="panel-intro">已招待 ' + state.served + ' / ' + guestCount(state) +
-    ' 位客人 · 今晚进账 ' + state.dinnerEarned + ' 贝币</p><div class="panel-bottom-buttons">' +
-    button('进入操作台', 'open-counter', '', true) + '</div>';
+  if (state.phase !== 'evening') return '<p class="empty-note">The café opens at 18:30. Tonight’s expected guests: ' +
+    guestCount(state) + '.</p>';
+  return '<p class="panel-intro">Served ' + state.served + ' / ' + guestCount(state) +
+    ' guests · Earned tonight: ' + state.dinnerEarned + ' shells</p><div class="panel-bottom-buttons">' +
+    button('Open the counter', 'open-counter', '', true) + '</div>';
 }
 
 function daySummary(summary) {
-  return '处理了 ' + summary.letters + ' 封信，招待了 ' + summary.served + ' / ' + summary.guests +
-    ' 位晚餐客人。邮局工钱 ' + summary.salary + ' 贝币，餐厅进账 ' + summary.dinnerEarned + ' 贝币。';
+  return 'Answered ' + summary.letters + ' letters and served ' + summary.served + ' / ' + summary.guests +
+    ' dinner guests. Post office pay: ' + summary.salary + ' shells. Café earnings: ' + summary.dinnerEarned + ' shells.';
 }
 
 function dialogueCard(line) {
@@ -524,71 +530,71 @@ function npcContent() {
   const course = OUTDOORS[speakingWith.id];
   if (!trainingView || !course) {
     return dialogueCard(speakingWith.dialog[dialogueIndex]) + '<div class="panel-bottom-buttons">' +
-      (dialogueIndex + 1 < speakingWith.dialog.length ? button('继续聊', 'npc-next', '', true) :
-        button('记进手记', 'npc-finish', '', true)) + '</div>';
+      (dialogueIndex + 1 < speakingWith.dialog.length ? button('Keep talking', 'npc-next', '', true) :
+        button('Save to Field Notes', 'npc-finish', '', true)) + '</div>';
   }
   const progress = outdoorProgress(state, speakingWith.id);
   const line = trainingLine || (progress.accepted ?
-    '想再一起练一会儿吗？' : course.invite);
+    'Would you like to practice together again?' : course.invite);
   let action;
-  if (!progress.accepted) action = button('我想学' + course.name, 'outdoor-accept', '', true);
+  if (!progress.accepted) action = button('Learn ' + course.name.toLowerCase(), 'outdoor-accept', '', true);
   else if (progress.lessons < course.lessons.length) {
-    action = button('继续交流练习 · ' + progress.lessons + ' / ' + course.lessons.length, 'outdoor-lesson', '', true);
-  } else action = button('加入' + course.name, 'outdoor-join', '', true);
-  return dialogueCard(line) + '<div class="panel-bottom-buttons">' + button('聊聊近况', 'npc-smalltalk') +
-    button('下次再来', 'close') + action + '</div>';
+    action = button('Practice together · ' + progress.lessons + ' / ' + course.lessons.length, 'outdoor-lesson', '', true);
+  } else action = button('Go ' + course.name.toLowerCase(), 'outdoor-join', '', true);
+  return dialogueCard(line) + '<div class="panel-bottom-buttons">' + button('Catch up', 'npc-smalltalk') +
+    button('Maybe another time', 'close') + action + '</div>';
 }
 
 function ranchContent() {
   const ranch = ranchStatus(state);
   const options = ranchTrades.map(({ item, quantity: portions }) => row(
-    '用' + ITEMS[item].name + '换奶酪', portions + ' 份' + ITEMS[item].name + '换 1 份奶酪',
-    button('交换', 'ranch-trade', item, false, ranch.trades >= 1 || state.stock[item] < portions)));
+    'Trade ' + ITEMS[item].name + ' for cheese', portions + ' × ' + ITEMS[item].name + ' for 1 × Cheese',
+    button('Trade', 'ranch-trade', item, false, ranch.trades >= 1 || state.stock[item] < portions)));
   return dialogueCard(hostLine || speakingWith.dialog[0]) +
-    '<div class="panel-intro">' + button('和阿禾聊聊', 'ranch-talk') + '</div><div class="rows">' +
-    row('照看羊群', ranch.tending ? '按顺序走到三个标记，引羊回圈。' :
-      ranch.stops === ranch.totalStops ? '今天的羊群已经回圈。' : '从草甸到饮水处，最后回到羊栏。',
-    button(ranch.tending ? '回去放牧' : '开始放牧', ranch.tending ? 'close' : 'start-herd', '', true,
+    '<div class="panel-intro">' + button('Talk to Ahe', 'ranch-talk') + '</div><div class="rows">' +
+    row('Tend the flock', ranch.tending ? 'Follow the three markers in order to guide the flock back to the pen.' :
+      ranch.stops === ranch.totalStops ? 'The flock is back in the pen for today.' : 'Lead the sheep from the meadow to the watering spot, then back to the pen.',
+    button(ranch.tending ? 'Return to the flock' : 'Start herding', ranch.tending ? 'close' : 'start-herd', '', true,
       ranch.stops >= ranch.totalStops)) + options.join('') +
-    '</div><p class="section-caption">小镇商店奶酪售价 ' + ITEMS.cheese.price + ' 贝币。阿禾每天可交换 1 份。</p>';
+    '</div><p class="section-caption">Cheese costs ' + ITEMS.cheese.price + ' shells at the General Store. Ahe trades one portion per day.</p>';
 }
 
 function coopContent() {
   const ranch = ranchStatus(state);
   return dialogueCard(hostLine || speakingWith.dialog[0]) +
-    '<div class="panel-intro">' + button('和杉杉聊聊', 'ranch-talk') + '</div><div class="rows">' +
-    row('固定鸡窝', ranch.permission ? '今天已经获得采蛋许可。' : '经杉杉同意后，去院里的固定鸡窝采蛋。',
-      button(ranch.permission ? '去看鸡窝' : '商量采集鸡蛋', ranch.permission ? 'close' : 'nest-permission', '', true)) +
-    row('抓鸡结算', ranch.pending.length + ' 只待结算，每只 ' + ranch.chickenPrice + ' 贝币。靠近走动的鸡按 E。',
-      button(ranch.pending.length ? '结算 ' + ranch.settlement + ' 贝币' : '结算价格',
+    '<div class="panel-intro">' + button('Talk to Shanshan', 'ranch-talk') + '</div><div class="rows">' +
+    row('Nesting boxes', ranch.permission ? 'You have permission to collect eggs today.' : 'Ask Shanshan for permission, then gather eggs from the nesting boxes.',
+      button(ranch.permission ? 'Visit the nesting boxes' : 'Ask to collect eggs', ranch.permission ? 'close' : 'nest-permission', '', true)) +
+    row('Check out chickens', ranch.pending.length + ' caught. Each costs ' + ranch.chickenPrice + ' shells. Approach a chicken and press E to catch it.',
+      button(ranch.pending.length ? 'Pay ' + ranch.settlement + ' shells' : 'Check out',
         'settle-hens', '', false, !ranch.pending.length)) +
-    '</div><p class="section-caption">鸡舍内移速 +' + ranch.bonus + '% · 牧场经验 ' + ranch.experience + '</p>';
+    '</div><p class="section-caption">Coop movement speed +' + ranch.bonus + '% · Pasture XP ' + ranch.experience + '</p>';
 }
 
 function renderPanel() {
   const titles = {
-    bag: ['随身物品', '背包'], shop: [REGION_NAMES.town, '岛上商店'],
-    post: [REGION_NAMES.town, '岛屿邮局'], dock: [REGION_NAMES.harbor, '码头帆船'],
-    day: ['第 ' + state.day + ' 天', '今天收工'], story: ['海上发现', latestStory?.title || '海上发现'],
-    npc: [region().title, speakingWith?.name || '岛民'],
-    ranch: ['高地牧场', speakingWith?.name || '牧羊人小屋'],
-    coop: ['山脚鸡舍', speakingWith?.name || '鸡舍主人'],
+    bag: ['Your items', 'Bag'], shop: [REGION_NAMES.town, 'General Store'],
+    post: [REGION_NAMES.town, 'Island Post Office'], dock: [REGION_NAMES.harbor, 'Sailing Pier'],
+    day: ['Day ' + state.day + '', 'End of the day'], story: ['Sea discovery', latestStory?.title || 'Sea discovery'],
+    npc: [region().title, speakingWith?.name || 'Islander'],
+    ranch: ['Highland Pasture', speakingWith?.name || 'Shepherd’s Cottage'],
+    coop: ['Shanshan’s Chicken Coop', speakingWith?.name || 'Coop owner'],
   };
   const [kicker, title] = titles[panelType];
   $('panel-kicker').textContent = kicker;
   $('panel-title').textContent = title;
   const previousButton = document.activeElement?.dataset;
-  const post = () => tabs([['mail', '信箱'], ['hall', '女性名人馆'], ['kitchen', '厨房'], ['dinner', '餐厅']], panelTab) +
+  const post = () => tabs([['mail', 'Inbox'], ['hall', 'Women’s Hall of Fame'], ['kitchen', 'Kitchen'], ['dinner', 'Café']], panelTab) +
     { mail: mailContent, hall: hallContent, kitchen: kitchenContent, dinner: dinnerContent }[panelTab]();
-  const dock = () => '<p>用 WASD 驾驶帆船，靠近水面上有标记的钓点后按 E。回到港口可以下船。</p>' +
-    '<div class="panel-bottom-buttons">' + button(frame.sailing ? '靠岸下船' : '登船出港钓鱼', 'sail', '', true) + '</div>';
+  const dock = () => '<p>Sail with WASD. Press E when you reach a marked fishing spot. Return to the harbor to go ashore.</p>' +
+    '<div class="panel-bottom-buttons">' + button(frame.sailing ? 'Go ashore' : 'Set sail to fish', 'sail', '', true) + '</div>';
   const day = () => '<p>' + text(daySummary({
     letters: Object.keys(state.letters).length, served: state.served, guests: guestCount(state),
     salary: salary(state), dinnerEarned: state.dinnerEarned,
-  })) + '</p><div class="panel-bottom-buttons">' + button('再待一会儿', 'close') +
-    button('开始新的一天', 'next-day', '', true) + '</div>';
+  })) + '</p><div class="panel-bottom-buttons">' + button('Stay a little longer', 'close') +
+    button('Start a new day', 'next-day', '', true) + '</div>';
   const story = () => '<div class="letter-paper"><p>' + text(latestStory?.body) +
-    '</p></div><div class="panel-bottom-buttons">' + button('收进手记', 'close', '', true) + '</div>';
+    '</p></div><div class="panel-bottom-buttons">' + button('Save to Field Notes', 'close', '', true) + '</div>';
   panelBody.innerHTML = {
     bag: bagContent, shop: shopContent, post, dock, day, story,
     npc: npcContent, ranch: ranchContent, coop: coopContent,
@@ -674,7 +680,7 @@ function interact(point = nearbyPoint()) {
       break;
     case 'forage': {
       if (point.coop && !ranchStatus(state).permission) {
-        toast('找院门旁的杉杉商量，就可以去固定鸡窝采蛋。', true);
+        toast('Ask Shanshan by the gate before gathering eggs from the nesting boxes.', true);
         break;
       }
       const result = forage(state, point);
@@ -713,7 +719,7 @@ function boardBoat() {
   frame.heading = frame.sailing ? Math.PI / 2 : -Math.PI / 2;
   dialog.close();
   syncState();
-  toast(frame.sailing ? '按航向提示驶往浮标。靠近后按 E 或点「抛竿海钓」。' : '帆船已停在港口。');
+  toast(frame.sailing ? 'Follow the heading to a buoy. When you get close, press E or select “Cast your line.”' : 'The sailboat is moored at the harbor.');
 }
 
 $('forecast-tabs').addEventListener('click', (event) => {
@@ -806,7 +812,7 @@ panelBody.addEventListener('click', (event) => {
       if (!state.journal.some((entry) => entry.id === speakingWith.id)) {
         state.journal.push({ id: speakingWith.id, day: state.day, title: speakingWith.name,
           category: region().title, body: speakingWith.dialog.join('\n') });
-        toast('对话已收入手记。');
+        toast('Saved to Field Notes.');
       }
       const course = OUTDOORS[speakingWith.id];
       const progress = course ? outdoorConversation(state, speakingWith.id) : null;
@@ -820,7 +826,7 @@ panelBody.addEventListener('click', (event) => {
     }
     case 'outdoor-accept':
       chooseTraining(state, speakingWith.id);
-      trainingLine = '好。我们先从第一项练习聊起。';
+      trainingLine = 'Great. Let’s talk through the first exercise.';
       persist();
       setView();
       break;
@@ -938,7 +944,7 @@ function runWorld(reportProgress) {
   world.update(frame);
   updateRegionLabels();
   islandMap.draw(frame);
-  reportProgress(.97, '岛屿画面已绘制');
+  reportProgress(.97, 'Island view ready');
   let previous = performance.now();
   let lastLocationUpdate = -100;
   let lastSave = previous;

@@ -96,26 +96,26 @@ function buildDialog() {
   dialog.innerHTML = `
     <header>
       <div class="hobby-title"><span class="hobby-title-mark" aria-hidden="true">❧</span><div>
-        <h2 id="hobby-title">兴趣社区</h2><p class="hobby-subtitle">海螺镇共同工坊</p>
+        <h2 id="hobby-title">Hobby Workshop</h2><p class="hobby-subtitle">Conch Town’s community workshop</p>
       </div></div>
-      <button id="hobby-close" type="button" data-hobby-action="close">回到岛上</button>
+      <button id="hobby-close" type="button" data-hobby-action="close">Return to the island</button>
     </header>
     <div class="hobby-columns">
-      <section class="hobby-room-wrap" aria-label="工坊的第一人称视角">
-        <canvas id="hobby-world" aria-label="工坊里的店主、老师与工作台" tabindex="0"></canvas>
-        <p class="hobby-camera-hint" id="hobby-view-label">拖动环顾 · 点击店主、老师或工作台</p>
+      <section class="hobby-room-wrap" aria-label="First-person view of the workshop">
+        <canvas id="hobby-world" aria-label="Workshop owner, teachers, and workbench" tabindex="0"></canvas>
+        <p class="hobby-camera-hint" id="hobby-view-label">Drag to look around. Click the owner, teacher, or workbench.</p>
         <div class="hobby-room-status" id="hobby-job" hidden>
           <div class="hobby-status-line"><strong id="hobby-job-title"></strong><output id="hobby-job-time"></output></div>
-          <progress id="hobby-job-progress" aria-label="课程进度" max="1" value="0"></progress>
+          <progress id="hobby-job-progress" aria-label="Lesson progress" max="1" value="0"></progress>
           <p id="hobby-job-step" aria-live="polite"></p>
         </div>
       </section>
       <aside class="hobby-sidebar">
-        <nav class="hobby-nav" aria-label="兴趣社区页面">
-          <button type="button" data-hobby-action="owner">店主</button>
-          <button type="button" data-hobby-action="courses">课程</button>
-          <button type="button" data-hobby-action="album">成长相册</button>
-          <button type="button" data-hobby-action="course" id="hobby-see-course" hidden>这堂课</button>
+        <nav class="hobby-nav" aria-label="Hobby Workshop navigation">
+          <button type="button" data-hobby-action="owner">Owner</button>
+          <button type="button" data-hobby-action="courses">Classes</button>
+          <button type="button" data-hobby-action="album">Progress Album</button>
+          <button type="button" data-hobby-action="course" id="hobby-see-course" hidden>Current class</button>
         </nav>
         <div class="hobby-view" id="hobby-view"></div>
         <div class="hobby-course-feedback" id="hobby-feedback" role="status"></div>
@@ -153,9 +153,9 @@ export function connectHobbies(state, { sync, notify, text }) {
   let lastTick = -Infinity;
 
   const greetings = [
-    '欢迎。我是阿绫，桌上的东西都可以碰。想试一门课的话，我帮你叫今天的老师。',
-    '这里的课程从海岛的兴趣收藏墙延伸出来。熟练以后，我会给你介绍对应领域的教授。',
-    '有些故事要动手做了才会发生。别排太满，先挑一样你愿意再回来练的就好。',
+    'Welcome! I’m Aling. Feel free to try what’s on the workbench. If a class catches your eye, I’ll call today’s teacher.',
+    'Our classes grew out of the island’s hobby wall. Once you’ve mastered a hobby, I’ll introduce you to a professor who teaches it.',
+    'Some stories start when you make something with your hands. Pick one thing you’d enjoy coming back to practice.',
   ];
   const action = (label, verb, value = '', primary = false, disabled = false) =>
     '<button type="button" data-hobby-action="' + verb + '" data-value="' + text(value) + '"' +
@@ -169,14 +169,14 @@ export function connectHobbies(state, { sync, notify, text }) {
   }
 
   function ownerPage() {
-    return '<h3>阿绫 · 店主</h3><p class="hobby-greeting">「' + text(greetings[ownerLine]) + '」</p>' +
-      '<p>一天可以上两堂课，每堂加 10 点熟练度。一门兴趣到 60 点，就可以到运动平原的露天舞台参赛。到 100 点，可以拜访教授、听故事，也可以为大家示范。</p>' +
-      '<div class="hobby-actions">' + action('看看课程', 'courses', '', true) +
-      action('跟阿绫聊聊', 'owner-chat') + '</div>';
+    return '<h3>Aling · Owner</h3><p class="hobby-greeting">“' + text(greetings[ownerLine]) + '”</p>' +
+      '<p>You can take two classes a day and earn 10 XP per class. At 60 XP in a hobby, you can enter a contest at the Outdoor Stage in the Sports Fields. At 100 XP, you can visit a professor, hear a story, and teach a class.</p>' +
+      '<div class="hobby-actions">' + action('Browse classes', 'courses', '', true) +
+      action('Chat with Aling', 'owner-chat') + '</div>';
   }
 
   function coursesPage() {
-    return '<h3>选择一门课</h3><p>今日还可学习 ' + hobbyDailyRemaining(state) + ' / 2 次。每门课的熟练度单独记录。</p><div class="hobby-courses">' +
+    return '<h3>Choose a class</h3><p>Classes left today: ' + hobbyDailyRemaining(state) + ' / 2. Each hobby tracks its XP separately.</p><div class="hobby-courses">' +
       HOBBY_COURSES.map((item) => '<button type="button" class="hobby-course" data-hobby-action="course" data-value="' +
         text(item.id) + '">' + chip(item) + '<b>' + text(item.name) + '</b><small>' +
         text(item.category) + '</small><span class="hobby-card-level">' + hobbyProgress(state,item.id) +
@@ -192,29 +192,29 @@ export function connectHobbies(state, { sync, notify, text }) {
     const talk = remaining ? [lesson.tier ? lesson.steps[0] : course.intro,lesson.steps[1],lesson.steps[2]][teacherLine]
       : hobbyTeacherSendoff(state);
     const header = '<div class="hobby-course-title">' + chip(course) + '<h3>' + text(course.name) + '</h3></div>' +
-      '<p>' + text(course.category) + '　·　' + text(course.teacher) + ' 老师</p>';
-    const meter = '<div class="hobby-meter"><label for="hobby-level"><span>熟练度</span><strong>' + level +
+      '<p>' + text(course.category) + ' · ' + text(course.teacher) + '</p>';
+    const meter = '<div class="hobby-meter"><label for="hobby-level"><span>XP</span><strong>' + level +
       ' / 100</strong></label><progress id="hobby-level" max="100" value="' + level + '"></progress></div>';
     const controls = ready
-      ? action(hasMetHobbyProfessor(state,course.id) ? '再访教授' : '拜访教授', 'professor', course.id, true, occupied) +
-        action('示范教课', 'teach', course.id, false, occupied)
-      : action('开始学习 · ' + Math.ceil(lesson.duration / 1000) + ' 秒', 'study', course.id, true, occupied || !remaining) +
-        action('与老师聊天', 'teacher-chat', course.id);
-    return header + meter + '<p class="hobby-greeting">「' + text(talk) + '」</p>' +
-      '<p class="hobby-detail-note">练习　' + text(lesson.title) + '<br>课具　' + text(lesson.artifact) +
-      '<br>今日剩余　' + remaining + ' / 2 次</p>' +
-      (level >= 60 ? '<p class="hobby-detail-note">已可前往青松山北侧的运动平原，在露天舞台报名兴趣比赛。</p>' : '') +
+      ? action(hasMetHobbyProfessor(state,course.id) ? 'Visit the professor again' : 'Meet the professor', 'professor', course.id, true, occupied) +
+        action('Teach a class', 'teach', course.id, false, occupied)
+      : action('Start lesson · ' + Math.ceil(lesson.duration / 1000) + 's', 'study', course.id, true, occupied || !remaining) +
+        action('Chat with the teacher', 'teacher-chat', course.id);
+    return header + meter + '<p class="hobby-greeting">“' + text(talk) + '”</p>' +
+      '<p class="hobby-detail-note">Practice: ' + text(lesson.title) + '<br>Materials: ' + text(lesson.artifact) +
+      '<br>Classes left today: ' + remaining + ' / 2</p>' +
+      (level >= 60 ? '<p class="hobby-detail-note">You can now enter hobby contests at the Outdoor Stage in the Sports Fields, north of Pinecrest Mountain.</p>' : '') +
       '<div class="hobby-actions">' + controls +
-      (ready ? action('与老师聊天','teacher-chat',course.id) : '') + '</div>';
+      (ready ? action('Chat with the teacher','teacher-chat',course.id) : '') + '</div>';
   }
 
   function professorPage() {
     const senior = findHobbyProfessor(course.id);
-    return '<h3>' + text(senior.name) + '教授</h3><p>' + text(senior.role) + '　·　' + text(course.name) + '</p>' +
+    return '<h3>Professor ' + text(senior.name) + '</h3><p>' + text(senior.role) + ' · ' + text(course.name) + '</p>' +
       '<p class="hobby-story-text">' + text(course.story) + '</p><h3>' + text(senior.activity) + '</h3>' +
-      '<p class="hobby-greeting">「' + text(activityDetail ? senior.detail : '来跟我说说你最想试哪一段，我把活动的安排告诉你。') + '」</p>' +
-      '<div class="hobby-actions">' + (activityDetail ? '' : action('听教授介绍活动','activity',course.id,true)) +
-      action('返回课程','course',course.id) + '</div>';
+      '<p class="hobby-greeting">“' + text(activityDetail ? senior.detail : 'Tell me which part you would most like to try and I’ll explain how the event works.') + '”</p>' +
+      '<div class="hobby-actions">' + (activityDetail ? '' : action('Ask about the event','activity',course.id,true)) +
+      action('Back to class','course',course.id) + '</div>';
   }
 
   function draw() {
@@ -287,7 +287,7 @@ export function connectHobbies(state, { sync, notify, text }) {
       if (!result.ok) { setMessage(result.message,true); return; }
       choose(value);
       speaker = '';
-      setMessage(verb === 'study' ? '学完这堂课，就能增加 10 点熟练度。' : '你开始向大家示范。');
+      setMessage(verb === 'study' ? 'Finish this lesson to earn 10 XP.' : 'You start demonstrating for the class.');
       sync();
       updateJob(now);
     } else setMessage();
@@ -302,8 +302,8 @@ export function connectHobbies(state, { sync, notify, text }) {
     const item = findHobby(job.id);
     const lesson = hobbyLesson(item.id,job.lessonLevel ?? hobbyProgress(state,item.id));
     const fraction = Math.max(0,Math.min(1,(now-job.startedAt)/(job.readyAt-job.startedAt)));
-    const jobLabel = (job.mode === 'study' ? '学习' : '教授') + item.name + '中';
-    const remaining = Math.max(0,Math.ceil((job.readyAt-now)/1000)) + ' 秒';
+    const jobLabel = (job.mode === 'study' ? 'Practicing ' : 'Teaching ') + item.name;
+    const remaining = Math.max(0,Math.ceil((job.readyAt-now)/1000)) + 's';
     const stage = lesson.steps[Math.min(lesson.steps.length - 1,Math.floor(fraction * lesson.steps.length))];
     if (jobTitle.textContent !== jobLabel) jobTitle.textContent = jobLabel;
     if (time.textContent !== remaining) time.textContent = remaining;
@@ -316,7 +316,7 @@ export function connectHobbies(state, { sync, notify, text }) {
     const result = finishHobby(state,now);
     if (!result) return;
     sync();
-    const message = result.sendoff ? result.message + ' ' + findHobby(result.id).teacher + '老师说「' + result.sendoff + '」' : result.message;
+    const message = result.sendoff ? result.message + ' ' + findHobby(result.id).teacher + ' says, “' + result.sendoff + '”' : result.message;
     if (dialog.open) {
       if (result.sendoff && page === 'course') speaker = 'teacher';
       setMessage(message);
@@ -339,7 +339,7 @@ export function connectHobbies(state, { sync, notify, text }) {
         scene = createHobbyRoom(canvas);
       } catch (error) {
         console.error(error);
-        roomHint.textContent = '3D 工坊无法加载，可以在课程栏继续学习。';
+        roomHint.textContent = 'The 3D workshop could not load. You can still study from the Classes tab.';
       }
     }
     scene?.reset();

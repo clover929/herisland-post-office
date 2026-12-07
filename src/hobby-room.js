@@ -793,7 +793,7 @@ export function createHobbyRoom(canvas) {
   function allowProfessor(course, professor) {
     if (professors.has(course.id)) return professors.get(course.id);
     const senior = createVisitor(professor.visitor);
-    senior.root.name = professor.name + ' · 教授';
+    senior.root.name = professor.name + ' · Professor';
     senior.root.position.set(1.08,0,-2.06);
     senior.root.rotation.y = -.13;
     senior.root.scale.setScalar(1.09 + (.019 * (professor.visitor % 3)));

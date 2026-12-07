@@ -32,7 +32,7 @@ export function connectArrival({ hasSave, prepareWorld, enableAudio, setCinemati
   let reachedEnd = null;
   const milestones = [];
 
-  if (hasSave) start.firstElementChild.textContent = '继续游戏';
+  if (hasSave) start.firstElementChild.textContent = 'Continue';
 
   function show(next) {
     step = next;
@@ -131,16 +131,16 @@ export function connectArrival({ hasSave, prepareWorld, enableAudio, setCinemati
     reachedEnd = null;
     milestones.length = 0;
     renderProgress();
-    report(.10, '准备岛屿');
+    report(.10, 'Preparing the island');
     lastTime = firstTime = performance.now();
     requestAnimationFrame(tick);
     try {
       await nextPaint();
       if (!actors) actors = createIntroActors(canvas);
-      report(.18, '主角和两只猫已就绪');
+      report(.18, 'Your character and both cats are ready');
       await nextPaint();
       await prepareWorld(report);
-      report(1, '岛屿已就绪');
+      report(1, 'The island is ready');
       ready = true;
     } catch (cause) {
       console.error(cause);

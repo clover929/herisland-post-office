@@ -3,7 +3,7 @@
   --diary-muted: #52665a;
   --diary-rule: #d7ddcb;
   --diary-accent: #35604e;
-  --diary-serif: 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
+  --diary-serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
   inset: 0;
   width: min(940px, calc(100vw - 32px));
   max-width: none;
@@ -61,7 +61,7 @@
 }
 
 .diary-close:hover { background: #e8eee1; }
-.diary-nav { display: flex; gap: 15px; margin-top: 21px; border-bottom: 1px solid var(--diary-rule); }
+.diary-nav { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 21px; border-bottom: 1px solid var(--diary-rule); }
 
 .diary-nav button {
   min-height: 42px;

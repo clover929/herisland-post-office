@@ -15,9 +15,9 @@ export function connectGameSound() {
     ambience.setEnabled(enabled);
     for (const control of controls) {
       control.setAttribute('aria-pressed', String(enabled));
-      control.setAttribute('aria-label', enabled ? '关闭游戏声音' : '开启游戏声音');
+      control.setAttribute('aria-label', enabled ? 'Mute game audio' : 'Unmute game audio');
       control.querySelector('use').setAttribute('href', enabled ? '#i-sound' : '#i-silent');
-      control.querySelector('span').textContent = enabled ? '声音开启' : '声音关闭';
+      control.querySelector('span').textContent = enabled ? 'Sound on' : 'Sound off';
     }
   }
 

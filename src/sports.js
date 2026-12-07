@@ -9,7 +9,7 @@ const TENNIS={x:-19.4,z:-95.6,w:7.6,d:8.65};
 const BASKET={x:-19.5,z:-105,w:7.7,d:5.7};
 const STAGE={x:-29.8,z:-106.55,w:10.4,d:4.7,rise:.51,steps:3,stepRun:.42,stairsWidth:4.10};
 export const stageContestPoint={
-  id:'sports-contest',type:'contest',name:'露天舞台',action:'查看兴趣比赛',
+  id:'sports-contest',type:'contest',name:'Outdoor Stage',action:'View hobby contests',
   x:STAGE.x,z:STAGE.z+4.2,radius:3.2,
 };
 export const stagePerformanceSpot={x:STAGE.x,z:STAGE.z+.2,heading:0};
@@ -196,7 +196,7 @@ function signFace(parent,label,x,y,z,w,h) {
   context.fillStyle='#425e54';context.fillRect(0,0,640,168);
   context.strokeStyle='#b8a880';context.lineWidth=7;context.strokeRect(13,13,614,142);
   context.textAlign='center';context.textBaseline='middle';context.fillStyle='#ebdcbc';
-  context.font='600 77px PingFang SC, "Microsoft YaHei", sans-serif';
+  context.font='600 77px Georgia, serif';
   context.fillText(label,320,89,557);
   const map=new THREE.CanvasTexture(canvas);
   map.colorSpace=THREE.SRGBColorSpace;
@@ -223,7 +223,7 @@ function stage(parent,props,ground,solid) {
   const halfW=w/2,halfD=d/2;
   const y=ground(x,z);
   const deck=group(parent,x,y,z);
-  deck.name='露天舞台';
+  deck.name='Outdoor Stage';
   const lumber=[part(props.wood,'#755f50',[0,(rise-.14-.04)/2,0],[w,rise+.14-.04,d])];
   const colors=['#b99472','#c2a580','#bb9b75','#c8ad86'];
   const planks=27;
@@ -259,7 +259,7 @@ function stage(parent,props,ground,solid) {
   }
   props.add(deck,lumber);
   block(deck,'#746550',0,3.09,lightZ,2.32,.61,.125);
-  signFace(deck,'露天舞台',0,3.09,lightZ+.072,2.22,.55);
+  signFace(deck,'Outdoor Stage',0,3.09,lightZ+.072,2.22,.55);
   const cords=[], pennants=[], tones=[];
   for(const side of [-1,1]){
     const point=t=>[side*(1.22+(lightX-1.22)*t),3.05-.37*Math.sin(t*Math.PI),lightZ+.015];
@@ -329,9 +329,9 @@ function stageLawn(parent,props,ground,solid) {
 
 function wayfinding(parent,props,ground,solid) {
   const signs=[
-    [-33.15,-69.72,-.12,'运动平原 ↗'],
-    [-54.55,-86.05,-.47,'露天舞台 ↗'],
-    [-27.5,-89.9,-.13,'运动平原'],
+    [-33.15,-69.72,-.12,'Sports Fields ↗'],
+    [-54.55,-86.05,-.47,'Outdoor Stage ↗'],
+    [-27.5,-89.9,-.13,'Sports Fields'],
   ];
   for(const [x,z,yaw,label] of signs){
     const sign=group(parent,x,ground(x,z),z);
@@ -369,7 +369,7 @@ function racket(parent) {
 }
 
 export function buildSports({scene,props,ground,solid}) {
-  const park=group(scene);park.name='青松山北 · 运动平原';
+  const park=group(scene);park.name='North of Pinecrest Mountain · Sports Fields';
   football(park,ground,solid);
   courtNet(park,ground,solid);
   const basket=hoop(park,ground,solid);

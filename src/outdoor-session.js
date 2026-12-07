@@ -5,11 +5,11 @@ import { OUTDOORS, recordOuting } from './outdoors.js';
 
 const courses = {
   swim: { stops: [[-1.8, 2.2], [1.5, 5], [-.8, 8.0]], speed: 2.65,
-    guidance: '用 WASD 划水，依次游到三只浅金色浮标。' },
+    guidance: 'Swim with WASD and reach all three pale gold buoys in order.' },
   row: { stops: [[-.35, 2.25], [.85, 5.2], [-.98, 8.1]], speed: 2.0,
-    guidance: '用 W 向下游划，A / D 调整方向，沿浮标穿过河弯。' },
+    guidance: 'Hold W to row downstream. Steer with A and D, following the buoys around the bend.' },
   climb: { stops: [[-.92, 1.30], [.78, 2.65], [-.20, 4.36]], speed: 1.45,
-    guidance: '用 W 向上攀，A / D 横移，依次抵达三个浅金色岩点。' },
+    guidance: 'Hold W to climb. Move sideways with A and D, reaching all three pale gold holds in order.' },
 };
 
 const channel = (distance) => Math.sin(distance * .62 - .47) * 1.18;
@@ -155,7 +155,7 @@ export function connectOutdoorSession(state, { sync, notify }) {
 
   function showProgress() {
     const count = courses[route.kind].stops.length;
-    progress.textContent = route.stop === count ? '已完成 · ' + count + '/' + count : '目标 ' + route.stop + '/' + count;
+    progress.textContent = route.stop === count ? 'Complete · ' + count + '/' + count : 'Checkpoint ' + route.stop + '/' + count;
   }
 
   function open(id, focusOrigin) {
@@ -180,7 +180,7 @@ export function connectOutdoorSession(state, { sync, notify }) {
       resize();
     } catch (error) {
       console.error(error);
-      guidance.textContent = '活动场景未能加载，请返回岛上后重试。';
+      guidance.textContent = 'This activity could not load. Return to the island and try again.';
     }
     closeButton.focus();
   }
@@ -213,7 +213,7 @@ export function connectOutdoorSession(state, { sync, notify }) {
         if (route.stop === course.stops.length) {
           recordOuting(state, route.id);
           sync();
-          guidance.textContent = '完成了一次' + OUTDOORS[route.id].name + '。记录已写进手记。';
+          guidance.textContent = 'Activity complete: ' + OUTDOORS[route.id].name + '. See your Field Notes for the record.';
           notify(guidance.textContent);
         }
       }

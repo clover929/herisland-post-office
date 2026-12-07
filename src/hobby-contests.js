@@ -2,21 +2,21 @@ import { findHobby, HOBBY_COURSES, hobbyProgress } from './hobby-courses.js';
 
 export const CONTEST_MIN_XP = 60;
 export const CONTEST_TIERS = [
-  { id: 'starter', name: '初阶', opponentRating: 57, detail: '展示一项熟悉的基本功。' },
-  { id: 'intermediate', name: '中阶', opponentRating: 75, detail: '将几个技巧连成一次完整展示。' },
-  { id: 'advanced', name: '高阶', opponentRating: 93, detail: '在规定主题下完成有个人特色的展示。' },
+  { id: 'starter', name: 'Beginner', opponentRating: 57, detail: 'Show a basic skill you know well.' },
+  { id: 'intermediate', name: 'Intermediate', opponentRating: 75, detail: 'Bring several techniques together in a complete performance.' },
+  { id: 'advanced', name: 'Advanced', opponentRating: 93, detail: 'Create a performance on the assigned theme with your own flair.' },
 ];
 
 const showcases = {
-  watercolor: '给海岸小景补上最后一层薄色',
-  crochet: '收好线头，向评委展示成品的针脚',
-  ukulele: '用稳定的节拍弹完选定的小曲',
-  photography: '翻开展板，讲解两个取景决定',
-  baking: '端出曲奇，请评委查看烤色和断面',
-  electronics: '按下开关，演示电子积木的机关',
-  gardening: '展示盆栽，说明土壤和光照的选择',
-  collecting: '按顺序摆出徽章，讲讲展签上的来历',
-  tennis: '在台上用泡沫球完成挥拍和落点演示',
+  watercolor: 'Add the final wash of color to a coastal scene',
+  crochet: 'Tuck in the yarn ends and show the judges your stitches',
+  ukulele: 'Play the whole tune at a steady tempo',
+  photography: 'Unfold your display and explain two choices you made while framing the shots',
+  baking: 'Serve your cookies so the judges can check their color and texture',
+  electronics: 'Flip the switch and demonstrate how your circuit works',
+  gardening: 'Show your potted plant and explain your choices of soil and light',
+  collecting: 'Arrange your pins in order and tell the stories on their labels',
+  tennis: 'Demonstrate your swing and placement with a foam ball',
 };
 
 const PERFORMANCE_MS = 4200;
@@ -31,11 +31,11 @@ export function contestOdds(experience, tierId) {
 }
 
 export function enterContest(state, courseId, tierId, now = Date.now(), random = Math.random) {
-  if (contestsJob(state)) return { ok: false, message: '先看完上一场的评审结果。' };
+  if (contestsJob(state)) return { ok: false, message: 'Review the result of your last contest first.' };
   const xp = hobbyProgress(state, courseId);
   const probability = contestOdds(xp, tierId);
   if (!findHobby(courseId) || xp < CONTEST_MIN_XP || probability === null) {
-    return { ok: false, message: '这项兴趣达到 60 点经验后，就可以报名。' };
+    return { ok: false, message: 'Reach 60 XP in this hobby to enter.' };
   }
   const job = { courseId, tierId, xp, won: random() < probability, startedAt: now };
   state.hobbyContest = job;
@@ -96,8 +96,8 @@ export function connectHobbyContests(state, { sync, text }) {
   dialog.id = 'hobby-contest';
   dialog.className = 'contest-dialog';
   dialog.setAttribute('aria-labelledby', 'contest-title');
-  dialog.innerHTML = '<header class="contest-head"><h2 id="contest-title">露天舞台 · 兴趣比赛</h2>' +
-    '<button type="button" data-contest-close>离开</button></header><section id="contest-body"></section>';
+  dialog.innerHTML = '<header class="contest-head"><h2 id="contest-title">Outdoor Stage · Hobby Contests</h2>' +
+    '<button type="button" data-contest-close>Leave</button></header><section id="contest-body"></section>';
   document.body.append(dialog);
   const body = dialog.querySelector('#contest-body');
   const close = dialog.querySelector('[data-contest-close]');
@@ -106,13 +106,13 @@ export function connectHobbyContests(state, { sync, text }) {
 
   function signup() {
     const courses = HOBBY_COURSES.filter(({ id }) => hobbyProgress(state, id) >= CONTEST_MIN_XP);
-    if (!courses.length) return '<p>在兴趣社区将任意一门兴趣练到 60 点，就可以在这里报名。</p>';
+    if (!courses.length) return '<p>Reach 60 XP in any hobby at the Hobby Workshop to enter a contest.</p>';
     if (!courses.some(({ id }) => id === selected)) selected = courses[0].id;
     const xp = hobbyProgress(state, selected);
-    return '<label for="contest-course">参赛兴趣</label><select id="contest-course">' +
+    return '<label for="contest-course">Choose a hobby</label><select id="contest-course">' +
       courses.map(({ id, name }) => '<option value="' + id + '"' + (id === selected ? ' selected' : '') + '>' +
-        text(name) + ' · ' + hobbyProgress(state, id) + ' 点</option>').join('') + '</select>' +
-      '<label>比赛难度及预计胜率</label>' + CONTEST_TIERS.map(({ id, name, detail }) =>
+        text(name) + ' · ' + hobbyProgress(state, id) + ' XP</option>').join('') + '</select>' +
+      '<label>Difficulty and estimated chance of winning</label>' + CONTEST_TIERS.map(({ id, name, detail }) =>
         '<button type="button" class="contest-tier" data-contest-tier="' + id + '"><b>' + name +
         '</b><span class="contest-rate">' + Math.round(contestOdds(xp, id) * 100) +
         '%</span><small>' + detail + '</small></button>').join('');
@@ -135,14 +135,14 @@ export function connectHobbyContests(state, { sync, text }) {
       const tier = CONTEST_TIERS.find(({ id }) => job.tierId === id);
       const name = text(course.name) + ' · ' + tier.name;
       if (phase === 'performance') {
-        body.innerHTML = '<p><b>' + name + '</b>　正在展示</p><progress class="contest-meter" aria-label="展示进度" max="1"></progress>' +
-          '<p>' + showcases[job.courseId] + '。</p>';
+        body.innerHTML = '<p><b>' + name + '</b> · Performing</p><progress class="contest-meter" aria-label="Performance progress" max="1"></progress>' +
+          '<p>' + showcases[job.courseId] + '.</p>';
       } else if (phase === 'reaction' || !body.querySelector('.contest-result')) {
         body.innerHTML = '<div class="contest-result" role="status" data-won="' + job.won + '"><b>' +
-          (job.won ? '获胜了！' : '本场未获胜') + '</b><p>' + name + (job.won ?
-            '。评委送上缎带，你向观众挥手致谢。' :
-            '。你向评委和观众鞠躬。评委请你再多练几遍难度最高的那一段。') +
-          '</p></div><button class="contest-return" type="button" data-contest-return disabled>回到观众席</button>';
+          (job.won ? 'You won!' : 'No ribbon this time') + '</b><p>' + name + (job.won ?
+            '. The judges award you a ribbon, and you wave to thank the audience.' :
+            '. You bow to the judges and audience. The judges suggest practicing the most challenging part a few more times.') +
+          '</p></div><button class="contest-return" type="button" data-contest-return disabled>Return to the audience</button>';
       }
       if (phase === 'done') body.querySelector('[data-contest-return]').disabled = false;
     }

@@ -1,15 +1,15 @@
 import { findHobby } from './hobby-courses.js';
 
 export const CABIN_OUTFITS = [
-  { id: 'original', name: '杏色邮差装', colors: ['#dba663', '#332a22', '#79543e'] },
-  { id: 'sea', name: '潮汐蓝', colors: ['#6a879a', '#304c63', '#e2d1ab'] },
-  { id: 'moss', name: '松林绿', colors: ['#738b65', '#435847', '#c1a267'] },
-  { id: 'berry', name: '莓果红', colors: ['#ac6372', '#672f47', '#e2b699'] },
+  { id: 'original', name: 'Apricot Postal Uniform', colors: ['#dba663', '#332a22', '#79543e'] },
+  { id: 'sea', name: 'Tide Blue', colors: ['#6a879a', '#304c63', '#e2d1ab'] },
+  { id: 'moss', name: 'Pine Green', colors: ['#738b65', '#435847', '#c1a267'] },
+  { id: 'berry', name: 'Berry Red', colors: ['#ac6372', '#672f47', '#e2b699'] },
 ];
 
 export const CABIN_CATS = [
-  { id: 'gray', name: '灰猫' },
-  { id: 'tabby', name: '虎斑猫' },
+  { id: 'gray', name: 'Gray Cat' },
+  { id: 'tabby', name: 'Tabby' },
 ];
 
 const slots = 4;
@@ -42,17 +42,17 @@ export function changeCabin(state, action, value, slot) {
     case 'outfit': {
       if (!outfitIds.has(value) || cabin.outfit === value) return null;
       cabin.outfit = value;
-      return `已换上「${CABIN_OUTFITS.find(({ id }) => id === value).name}」。`;
+      return `Now wearing ${CABIN_OUTFITS.find(({ id }) => id === value).name}.`;
     }
     case 'feed': {
       if (!catIds.has(value) || cabin.fedOn[value] === state.day) return null;
       cabin.fedOn[value] = state.day;
-      return `${CABIN_CATS.find(({ id }) => id === value).name}吃过今天的猫粮了。`;
+      return `${CABIN_CATS.find(({ id }) => id === value).name} has eaten for today.`;
     }
     case 'clean':
       if (cabin.litterCleanedOn === state.day) return null;
       cabin.litterCleanedOn = state.day;
-      return '猫砂盆已经清理干净。';
+      return 'The litter box is clean.';
     case 'wall': {
       if (!Number.isInteger(slot) || slot < 0 || slot >= slots) return null;
       const hobby = findHobby(value);
@@ -60,7 +60,7 @@ export function changeCabin(state, action, value, slot) {
       const next = hobby?.id ?? null;
       if (cabin.wall[slot] === next) return null;
       cabin.wall[slot] = next;
-      return hobby ? `已摆好「${hobby.name}」的展品。` : '已收起这个展示位的物品。';
+      return hobby ? `Put the ${hobby.name} item on display.` : 'Put away the item in this spot.';
     }
     default: return null;
   }

@@ -86,7 +86,7 @@ button, h1, h2, h3, p, ol { margin: 0; }
 #map { width: 100%; height: auto; aspect-ratio: 560 / 372; display: block; border: 1px solid #bdd2cb; border-radius: 7px; margin-top: 8px; background: #c9dedb; }
 .map-legend { display: flex; align-items: center; gap: 6px; margin: 7px 0 0 1px; color: #4b655a; font-size: .74rem; }
 .map-player-dot { background: #9a533f; width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 2px #f7e8d8; }
-.interact { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); max-width: 36%; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 7px 8px; border: 1px solid #fff9; border-radius: 9px; background: #f7f1e2; color: #2b4c3e; box-shadow: var(--shadow); font-size: .86rem; white-space: nowrap; }
+.interact { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); max-width: 36%; display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px 7px 8px; border: 1px solid #fff9; border-radius: 9px; background: #f7f1e2; color: #2b4c3e; box-shadow: var(--shadow); font-size: .86rem; }
 .interact:hover { background: #fff9eb; }
 .interact kbd { color: #fff7e7; background: #426753; min-width: 24px; border: 0; padding: 3px 5px; }
 .toast-area { position: absolute; z-index: 4; left: 50%; top: 23px; width: min(400px, 44%); transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; pointer-events: none; }
@@ -135,12 +135,14 @@ kbd { padding: 2px 5px; display: inline-grid; place-items: center; font-family: 
 @media (max-width: 920px) {
   .topbar { padding-inline: 17px; gap: 9px; }
   .brand-text span { display: none; }
-  .scene-title { left: 17px; top: 16px; }
+  .scene-title { left: 17px; top: 16px; max-width: calc(100% - 258px); }
   .forecast { right: 15px; top: 15px; width: 214px; padding: 11px; }
+  .forecast-title { flex-wrap: wrap; gap: 5px; }
+  .forecast-stat { min-width: 0; white-space: normal; }
   .itinerary { left: 15px; bottom: 14px; width: 235px; padding: 11px; }
   .minimap { right: 15px; bottom: 14px; width: 202px; padding: 9px; }
   .controls { padding-inline: 15px; }
-  .interact { bottom: 13px; }
+  .interact { top: 43%; bottom: auto; max-width: 48%; }
 }
 @media (max-width: 700px) {
   .topbar { grid-template-columns: minmax(0, 1fr) max-content max-content; padding-inline: 9px; gap: 6px; }
@@ -154,6 +156,10 @@ kbd { padding: 2px 5px; display: inline-grid; place-items: center; font-family: 
   .balance { gap: 2px; margin-right: 1px; }
   .toolbar-button { padding-inline: 6px; gap: 4px; }
   .toolbar-button .icon { width: 15px; height: 15px; }
+  .game-sound span { display: none; }
+  .keys { gap: 10px; }
+  .prototype-label { display: none; }
+  .phase-strip li span { display: none; }
 }
 @media (max-width: 600px) {
   .topbar .brand-mark { width: 26px; height: 26px; }
@@ -339,3 +345,7 @@ kbd { padding: 2px 5px; display: inline-grid; place-items: center; font-family: 
 .lake-guide output { font-variant-numeric: tabular-nums; }
 .lake-guide progress { display: block; width: 100%; height: 8px; margin: 5px 0; accent-color: #5a8371; }
 .lake-guide p { color: #566d60; line-height: 1.45; }
+
+@media (max-width: 920px) {
+  .sailing-guide, .herding-guide, .lake-guide { bottom: calc(57% + 6px); }
+}

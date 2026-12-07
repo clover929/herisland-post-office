@@ -3,15 +3,15 @@ import { HALL_DATA } from './hall-of-fame-data.js';
 export const HALL_PROFILES = HALL_DATA;
 
 const recurringCorrespondents = [
-  '阿遥', '林婶', '茉茉', '小禾', '晓缇', '映雪', '阿鹭', '栀栀',
-  '小榕', '燕枝', '念竹', '小霁', '雨棠', '荞麦', '岑岑', '杉杉',
+  'Ayao', 'Aunt Lin', 'Momo', 'Xiaohe', 'Xiaoti', 'Yingxue', 'Alu', 'Zhizhi',
+  'Xiaorong', 'Yanzhi', 'Nianzhu', 'Xiaoji', 'Yutang', 'Qiaomai', 'Cencen', 'Shanshan',
 ];
 
 const earlierLetters = {
-  'jane-goodall': { id: 'gombe', sender: '小榕' },
-  'wang-zhenyi': { id: 'moon-shadow', sender: '燕枝' },
-  'tu-youyou': { id: 'leaf-study', sender: '念竹' },
-  'marie-curie': { id: 'radioactive', sender: '小霁' },
+  'jane-goodall': { id: 'gombe', sender: 'Xiaorong' },
+  'wang-zhenyi': { id: 'moon-shadow', sender: 'Yanzhi' },
+  'tu-youyou': { id: 'leaf-study', sender: 'Nianzhu' },
+  'marie-curie': { id: 'radioactive', sender: 'Xiaoji' },
 };
 
 function stableNumber(text) {
@@ -36,20 +36,21 @@ export function fameLetter(profile, index = 0) {
   const second = (first + 1 + ((seed >>> 8) % (alternatives.length - 1))) % alternatives.length;
   const choices = [alternatives[first].name, alternatives[second].name];
   choices.splice(order % 3, 0, profile.name);
+  const article = /^[aeiou]/i.test(profile.occupation) ? 'an' : 'a';
   return {
     id: earlier?.id ?? 'hall-' + profile.slug,
     slug: profile.slug,
     sender,
-    title: '寄给' + profile.title,
+    title: 'To ' + profile.title,
     body: profile.clue,
-    question: sender + '想把信寄给谁？',
+    question: 'Who does ' + sender + ' want to write to?',
     choices,
     answer: profile.name,
     hints: [
-      sender + '说，她是一位' + profile.occupation + '。',
-      sender + '又补了一句：「' + profile.hint + '」',
+      sender + ' describes her as ' + article + ' ' + profile.occupation + '.',
+      sender + ' adds, “' + profile.hint + '”',
     ],
-    fact: sender + '说，收信人是' + profile.name + '。' + profile.fact,
+    fact: sender + ' says the letter is for ' + profile.name + '. ' + profile.fact,
     source: profile.source,
     sourceLabel: profile.sourceLabel,
     sources: profile.sources ?? [{ label: profile.sourceLabel, url: profile.source }],

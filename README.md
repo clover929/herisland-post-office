@@ -1,40 +1,35 @@
-# HerIsland · 岛屿邮局
+# HerIsland · Island Post Office
 
-## 她想日记
+## Play
 
-打开 `dist/index.html` 并登岛，点击右上角「她想日记」。日记以游戏日记录，玩家可以给今天选一种心情、写下感受，保存并收到一封回信，也可以翻看以往的记录和最近七个岛上日的心情概况。
+Open `dist/index.html` in a desktop browser with WebGL 2 support. The game saves progress in the current browser at the address where you play.
 
-在「我的小结」可以用自己的话给今天留一句话。小结可以单独保存，往日记录会在对应的游戏日展示它。
+- Select **Enter the island** or **Continue**. You can skip the arrival film with **Esc** or **Skip intro**. If your system uses reduced motion, the game opens as soon as the island loads.
+- Walk or sail with **WASD**. Hold **Shift** to run on land and press **E** to interact. Drag left or right to orbit the player and down for an overhead view. The minimap tracks your position and heading.
+- Use the sound button to mute the island score and ambient audio. The score stays at a constant level while the wind, surf, wildlife, running water, sports, and conversations fade with distance. See [audio credits](src/assets/audio/SOURCES.md).
+- Walk west from the General Store to reach the **Seaside Cottage**. Walk inside with **WASD** or the arrow keys, check your hobbies, change clothes, care for the cats, or furnish the hobby wall.
+- Set sail from the pier and follow the bearings to the fishing buoys. Press **E** or **Cast your line** close to a buoy. Speak to Qiuwu at the pier. Cast from the shore of **Stillwater Lake** once per day and wait nine seconds. You might land a lake trout, perch, or carp. Starting on the third consecutive day, you can come up empty.
+- Gather chestnuts and berries on **Pinecrest Mountain**. Find matsutake under pines. The apple, cherry, and lemon trees in **Hillside Orchard** ripen one tree at a time, seven days after their last harvest.
+- Ask Ahe at **Highland Pasture** to lead the sheep out. Stop at the meadow and watering spot before returning them to the pen. You can trade potatoes or herbs for cheese. Ask Shanshan for permission to gather eggs from the two fixed nesting boxes. Bring your caught chickens to her for checkout at six shells each. Both activities earn Pasture XP.
+- Follow the signs from the main town road to the **Hobby Workshop**. Aling offers two lessons per day, worth 10 XP each. Lessons take longer as you progress, and the Progress Album records milestones. At 100 XP you can meet a professor in that hobby.
+- Follow the trail north of Pinecrest Mountain to the **Sports Fields**. Find soccer, tennis, basketball, and the **Outdoor Stage**. Stage contests offer three tiers with displayed odds and require at least 60 XP in the hobby.
+- Finish a conversation with a climber, swimmer, or rower for three days in a row to receive an invitation. Accept it, complete five lessons, and join the activity.
+- Open the post office inbox in the afternoon. Browse the **Women’s Hall of Fame** any time, search its 102 profiles, or draw an unread letter.
+- Prepare food during the day. At dinner, ask arriving guests what they’d like, cook their orders, and serve them. Recipes use two to five ingredients and take 30 to 90 seconds. While food cooks, choose replies to chat with guests.
+- Check your **Bag** for ingredient expiration dates. Ingredients keep through the following game day. The oldest portions are used first.
+- Check today’s and tomorrow’s weather and tide before going out. Sunny days bring more mail and leave fewer ingredients to gather. Rain and high tide can bring more dinner guests, and low tide reveals more clams.
+- Use the lower-left button to advance the day. After dinner you can start the next day or keep exploring.
 
-「手记」也在她想日记内，可以查阅岛上见闻、牧场与鸡舍进度，以及户外活动和兴趣记录。
+## Her Thoughts Journal
 
-回信根据玩家选择的心情、文字线索和同一浏览器近期的日记记录生成。日记、小结和回信保存在当前浏览器，分析也在浏览器里完成。
+Open **Her Thoughts Journal** from the game toolbar. Choose a mood, write an entry, and save it to receive a reply. **My Reflection** lets you save your own summary for the day. **Past Entries** shows your previous entries and recent moods. In **Field Notes**, you can review island stories, pasture progress, and activity records.
 
-## 游玩
+The journal looks for cues in your entry and recent moods in the same browser. It stores entries, reflections, and replies locally and generates replies on the device. Existing player-authored entries keep their original language.
 
-在支持 WebGL 2 的桌面浏览器里打开游戏网址，或打开 `dist/index.html` 离线游玩。游戏进度保存在打开游戏的浏览器和对应网址下。
+## Build
 
-- 首页点击「进入岛屿」或「继续游戏」后，主角和两只猫会沿加载条步行。过场约四秒，可点「跳过过场」或按 **Esc**。系统开启减少动态效果时，加载完成直接进入。
-- 声音在点击进入后启用，可用首页或游戏顶部的按钮静音。HerIsland 网站的原创配乐持续循环，环境声（林风、浪与海鸥、水声、动物、球场和交谈）按玩家与声源的距离混合。海岸及交谈录音来源见 `src/assets/audio/SOURCES.md`。
-- **WASD** 行走或驾驶帆船，陆地上按住 **Shift + WASD** 跑步，**E** 与附近目标互动。按住鼠标左键左右拖动可绕主角旋转，向下拖动可从头顶俯视，向上拖回平常视角。
-- 从岛上杂货门前沿西侧支路走，靠近海边小屋的门口按 **E**。在小屋可以用 **WASD** 或方向键行走，查看爱好熟练度、换装、照料两只猫，并为兴趣墙的四个位置选择代表物品。换装会应用到岛上的主角，小屋的记录跟随当前存档。
-- 小地图标出海螺镇、风吹森林等地理区域，红色标记随主角的位置和朝向更新。
-- 东岸码头选择「登船出港钓鱼」。按航向和距离提示驶近浮标，用 **E** 或「抛竿海钓」下竿，再驶回码头下船。女水手秋芜在码头入口。静水湖可以从岸上抛竿，等 9 秒自动收竿，一天一次。鱼获是随机的一条湖鳟、鲈鱼或鲤鱼，连续第三天起可能空竿。青松山有栗子和野莓，松茸在松树下。
-- 种植园包含苹果、车厘子和柠檬，分区之间有步道。每棵果树可独立采摘，采完从头长果，7 天后再次成熟。
-- 高地牧场找阿禾带羊出发，依次引羊到草甸、饮水处和羊栏。可用土豆或香草换奶酪。鸡舍扩到山坡平台，院里有两个固定鸡窝。先找杉杉商量再去收蛋。抓到走动的鸡后，找杉杉按每只 6 贝币结算鸡肉。两处共享牧场经验，进度和鸡舍的移速加成可在手记查看。
-- 沿邮局前通往杂货铺的主路，到「兴趣社区」路牌后转上支路即可进入工坊。第一人称可与阿绫交谈、选课或翻看成长相册。每个游戏日可上两门课，每次为该兴趣增加 10 点，高熟练度的课程时长逐步增加。达到 100 点可拜访该领域的教授，了解她的故事和活动。
-- 沿青松山步道往北可进入扩建的运动平原。这里有足球场、网球场、篮球半场和露天舞台。在舞台前可报名初阶、中阶、高阶兴趣赛，所选兴趣至少需要 60 点经验。报名面板会显示各场预计胜率。
-- 连续三天和攀登者、游泳者或划船者说完话后，各自会邀请学习。答应后完成五段交流，选「加入」即可用 **WASD** 参加。
-- 下午在邮局读当天的信。女性名人馆收录了 102 位人物，可以按姓名、领域或职业搜索，也能抽一封未读的信。
-- 白天在邮局厨房可以提前备菜。晚上进入第一人称操作台，点客人问单、点炉灶开火、点餐盘上菜。每道菜需 2–5 类食材，烹饪 30–90 秒。等餐时可以选回复与客人闲聊。
-- 背包按批次显示食材到期日。当日收获的食材可用到次日晚，第二次跨天时清理，烹饪和交换优先扣除最早的一批。
-- 看右上角的今天和明日预报。晴天收信多，部分免费采集点会被采完。下雨和涨潮会增加用餐人数，退潮露出更多蛤蜊。
-- 左下角的按钮手动推进时段。收工后会显示经营记录，你也可以留在当天继续探索。
+Install Node.js, run `npm install`, then run `npm run build`. The build creates a self-contained `dist/index.html` and copies the audio credits alongside it. For static hosting, use `dist` as the output directory.
 
-## 修改源码
+World geometry and collisions live in `src/world.js` and `src/collision.js`. The game interface and rules are in `src/main.js` and `src/game.js`. The player and villagers are in `src/people.js`, the cats and sailboat in `src/companions.js`, and buildings and props in `src/architecture.js` and `src/props.js`. The sky, sea, and painted materials are in `src/landscape.js` and `src/painter.js`.
 
-使用 Node.js 和 npm。在项目目录运行 `npm install`，再运行 `npm run build`，生成 `dist/index.html` 和录音出处。Vercel 通过 `vercel.json` 将 `dist/` 作为静态发布目录。场景、输入界面和经营规则分别在 `src/world.js`、`src/main.js` 和 `src/game.js`。主角和岛民的网格及关节动画在 `src/people.js`，两只猫与帆船在 `src/companions.js`，其余场景模型在 `src/architecture.js` 和 `src/props.js`。
-
-天空、海面和表面笔触在 `src/landscape.js`，轮廓与调色在 `src/painter.js`。场景占地与角色、帆船的碰撞由 `src/world.js` 和 `src/collision.js` 处理。
-
-名人来信根据 HerIsland 女性名人馆原始资料库的全部 102 位人物改写。每封信有线索、提示和人物介绍，游戏内可打开资料来源。场景配色与程序化笔触参考[芝加哥艺术博物馆藏《普威尔悬崖散步》](https://publications.artic.edu/node/135468)。
+The Hall of Fame letters adapt 102 profiles from the HerIsland archive and link to their sources in the game. The scenery draws on the colors and brushwork of [Claude Monet’s *Cliff Walk at Pourville*](https://publications.artic.edu/node/135468).

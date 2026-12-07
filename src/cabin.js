@@ -2,7 +2,7 @@ import { createCabinRoom } from './cabin-room.js';
 import { CABIN_OUTFITS, cabinView, changeCabin } from './cabin-state.js';
 import { HOBBY_COURSES, hobbyProgress } from './hobby-courses.js';
 
-const pages = [['skills', '爱好熟练度'], ['wardrobe', '衣橱'], ['cats', '照料猫咪'], ['wall', '兴趣墙']];
+const pages = [['skills', 'Hobby Skills'], ['wardrobe', 'Wardrobe'], ['cats', 'Cat Care'], ['wall', 'Hobby Wall']];
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']);
 const runKeys = new Set(['ShiftLeft', 'ShiftRight']);
 const nativeKeys = (target) => target.closest('input, select, textarea, [contenteditable]');
@@ -58,7 +58,7 @@ export function connectCabin(dialog, state, onChange) {
       const info = element('div', 'cabin-skill-title');
       info.append(badge(hobby), element('strong', '', hobby.name), element('span', 'cabin-skill-level', `${level} / 100`));
       const progress = element('progress', '');
-      progress.setAttribute('aria-label', `${hobby.name}熟练度`);
+      progress.setAttribute('aria-label', `${hobby.name} skill level`);
       progress.max = 100;
       progress.value = level;
       item.append(info, progress);
@@ -82,7 +82,7 @@ export function connectCabin(dialog, state, onChange) {
         swatches.append(swatch);
       }
       choice.append(swatches, element('strong', '', outfit.name));
-      if (active) choice.append(element('small', '', '当前穿着'));
+      if (active) choice.append(element('small', '', 'Wearing now'));
       list.append(choice);
     }
     return list;
@@ -90,21 +90,21 @@ export function connectCabin(dialog, state, onChange) {
 
   function cats() {
     const group = element('div', 'cabin-pets');
-    group.append(element('p', 'cabin-guidance', '小屋每天给每只猫备一份猫粮。'));
+    group.append(element('p', 'cabin-guidance', 'Each cat gets one meal a day at the cottage.'));
     for (const cat of view.cats) {
       const row = element('article', 'cabin-care');
       const label = element('div', '');
-      label.append(element('h3', '', cat.name), element('p', '', cat.fed ? '今天已喂过' : '等你添猫粮'));
-      const feed = button('喂食', 'feed', cat.id);
-      feed.setAttribute('aria-label', `喂${cat.name}`);
+      label.append(element('h3', '', cat.name), element('p', '', cat.fed ? 'Fed today' : 'Waiting for food'));
+      const feed = button('Feed', 'feed', cat.id);
+      feed.setAttribute('aria-label', `Feed ${cat.name}`);
       feed.disabled = cat.fed;
       row.append(label, feed);
       group.append(row);
     }
     const row = element('article', 'cabin-care');
     const label = element('div', '');
-    label.append(element('h3', '', '猫砂盆'), element('p', '', view.litterClean ? '今天已清理' : '待清理'));
-    const scoop = button('铲屎', 'clean');
+    label.append(element('h3', '', 'Litter Box'), element('p', '', view.litterClean ? 'Cleaned today' : 'Ready to scoop'));
+    const scoop = button('Scoop', 'clean');
     scoop.disabled = view.litterClean;
     row.append(label, scoop);
     group.append(row);
@@ -113,16 +113,16 @@ export function connectCabin(dialog, state, onChange) {
 
   function wall() {
     const group = element('div', 'cabin-wall');
-    group.append(element('p', 'cabin-guidance', '为每个展示位挑一项兴趣，墙上会摆出对应的物品。'));
+    group.append(element('p', 'cabin-guidance', 'Choose a hobby for each spot to put one of its objects on display.'));
     const grid = element('div', 'cabin-wall-grid');
     for (const [slot, current] of view.wall.entries()) {
-      const position = ['左上', '右上', '左下', '右下'][slot];
+      const position = ['Top left', 'Top right', 'Bottom left', 'Bottom right'][slot];
       const cell = element('label', 'cabin-wall-slot');
       cell.append(current ? badge(current) : element('span', 'cabin-badge cabin-empty-slot', '＋'), element('span', '', position));
       const select = element('select', '');
-      select.setAttribute('aria-label', `${position}兴趣展品`);
+      select.setAttribute('aria-label', `${position} hobby display`);
       select.dataset.wallSlot = slot;
-      select.append(new Option('留空', ''), ...HOBBY_COURSES.map((hobby) => new Option(hobby.name, hobby.id)));
+      select.append(new Option('Leave empty', ''), ...HOBBY_COURSES.map((hobby) => new Option(hobby.name, hobby.id)));
       select.value = current?.id ?? '';
       cell.append(select);
       if (current) cell.append(element('small', 'cabin-wall-artifact', current.artifact));
@@ -136,7 +136,7 @@ export function connectCabin(dialog, state, onChange) {
   function render() {
     const scroll = content.scrollTop;
     view = cabinView(state);
-    day.textContent = `第 ${state.day} 天`;
+    day.textContent = `Day ${state.day}`;
     for (const [id, control] of tabs) control.setAttribute('aria-pressed', String(id === page));
     content.replaceChildren(renderPage[page]());
     content.scrollTop = scroll;
@@ -149,7 +149,7 @@ export function connectCabin(dialog, state, onChange) {
     lastAction = { type: action, cat: value, at: performance.now() / 1000 };
     const saved = onChange();
     render();
-    feedback.textContent = message + (saved === false ? '进度暂存在当前页面。' : '');
+    feedback.textContent = message + (saved === false ? ' This change is saved for this session only.' : '');
     return true;
   }
 

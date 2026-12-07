@@ -1,10 +1,10 @@
-import { DIARY_MOODS, reflectDiary, summarizeDiary } from './diary-reflection.js';
+import { DIARY_MOODS, localizeSavedDiaryReply, reflectDiary, summarizeDiary } from './diary-reflection.js';
 
 const STORAGE_KEY = 'herisland-diary-preview-v1';
 const MAX_LENGTH = 800;
 const MAX_SUMMARY_LENGTH = 400;
 const MOODS = new Map(DIARY_MOODS.map((mood) => [mood.id, mood]));
-const SAMPLE = '今天给客人上错了菜。虽然后来重新做了一份，晚上还是一直在想，担心下次又做不好。';
+const SAMPLE = 'I brought a guest the wrong dish today. I made it again and fixed the mistake, but I kept thinking about it all evening. I’m worried I’ll get it wrong next time.';
 
 function node(tag, className, value) {
   const element = document.createElement(tag);
@@ -46,9 +46,10 @@ function loadEntries() {
 
 function replyText(target, reply, heading = 'h3') {
   if (!reply) return;
-  target.append(node(heading, 'diary-letter-title', reply.title), node('p', 'diary-letter-text', reply.message));
-  if (typeof reply.suggestion === 'string' && reply.suggestion) {
-    target.append(node('p', 'diary-letter-suggestion', reply.suggestion));
+  const { title, message, suggestion } = localizeSavedDiaryReply(reply);
+  target.append(node(heading, 'diary-letter-title', title), node('p', 'diary-letter-text', message));
+  if (typeof suggestion === 'string' && suggestion) {
+    target.append(node('p', 'diary-letter-suggestion', suggestion));
   }
 }
 
@@ -57,68 +58,68 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     <header class="diary-header">
       <div class="diary-mark" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></div>
       <div class="diary-heading">
-        <h2 id="diary-title">她想日记</h2>
-        <p id="diary-storage">日记保存在此浏览器。</p>
+        <h2 id="diary-title">Her Thoughts Journal</h2>
+        <p id="diary-storage">Your journal is saved in this browser.</p>
       </div>
-      <button class="diary-close" id="diary-close" type="button" aria-label="关闭她想日记"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button class="diary-close" id="diary-close" type="button" aria-label="Close Her Thoughts Journal"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </header>
-    <nav class="diary-nav" aria-label="日记页面">
-      <button type="button" data-diary-view="write" aria-controls="diary-write" aria-pressed="true">写日记</button>
-      <button type="button" data-diary-view="summary" aria-controls="diary-summary-form" aria-pressed="false">我的小结</button>
-      <button type="button" data-diary-view="history" aria-controls="diary-history" aria-pressed="false">往日记录</button>
-      <button type="button" data-diary-view="journal" aria-controls="diary-journal" aria-pressed="false">手记</button>
+    <nav class="diary-nav" aria-label="Journal pages">
+      <button type="button" data-diary-view="write" aria-controls="diary-write" aria-pressed="true">Write</button>
+      <button type="button" data-diary-view="summary" aria-controls="diary-summary-form" aria-pressed="false">My Reflection</button>
+      <button type="button" data-diary-view="history" aria-controls="diary-history" aria-pressed="false">Past Entries</button>
+      <button type="button" data-diary-view="journal" aria-controls="diary-journal" aria-pressed="false">Field Notes</button>
     </nav>
     <div class="diary-spread" id="diary-write">
       <form class="diary-form" id="diary-form">
         <p class="diary-day" id="diary-day"></p>
         <fieldset class="diary-mood-field">
-          <legend>此刻的心情 <span>选填</span></legend>
+          <legend>How are you feeling? <span>Optional</span></legend>
           <div class="diary-moods" id="diary-moods"></div>
         </fieldset>
         <div class="diary-note-field">
-          <label for="diary-body">今天想记下什么？</label>
-          <textarea id="diary-body" maxlength="${MAX_LENGTH}" placeholder="一件让你印象深刻的事，或只是此刻的感受。" required></textarea>
+          <label for="diary-body">What would you like to remember today?</label>
+          <textarea id="diary-body" maxlength="${MAX_LENGTH}" placeholder="Write about a moment that stayed with you, or how you feel right now." required></textarea>
           <div class="diary-note-tools">
-            <button type="button" class="diary-quiet" id="diary-sample">试写示例</button>
-            <output id="diary-length" for="diary-body" aria-label="字数"></output>
+            <button type="button" class="diary-quiet" id="diary-sample">Try a sample entry</button>
+            <output id="diary-length" for="diary-body" aria-label="Character count"></output>
           </div>
         </div>
-        <button type="submit" class="diary-submit" id="diary-save"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>保存并收回信</button>
+        <button type="submit" class="diary-submit" id="diary-save"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Save and get a reply</button>
       </form>
       <section class="diary-letter" aria-labelledby="diary-letter-label">
         <div class="diary-letter-head">
-          <h3 id="diary-letter-label">岛上的回信</h3>
+          <h3 id="diary-letter-label">A letter from the island</h3>
           <span class="diary-letter-stamp" aria-hidden="true"><svg class="icon"><use href="#i-logo"/></svg></span>
         </div>
         <div class="diary-letter-content" id="diary-reply" aria-live="polite" aria-atomic="true"></div>
-        <p class="diary-letter-caption">浏览器根据文字和心情记录，用本地规则生成回信。</p>
+        <p class="diary-letter-caption">This browser writes a reply using your entry and mood.</p>
       </section>
     </div>
     <form class="diary-summary-form" id="diary-summary-form" aria-labelledby="diary-summary-label" hidden>
       <p class="diary-day" id="diary-summary-day"></p>
       <div class="diary-note-field">
-        <label id="diary-summary-label" for="diary-summary">给今天留一句话</label>
-        <p id="diary-summary-prompt">想一件值得记住的事，或写下想对明天的自己说的话。</p>
+        <label id="diary-summary-label" for="diary-summary">Leave a line for today</label>
+        <p id="diary-summary-prompt">Think of something worth remembering, or write a note to your future self.</p>
         <textarea id="diary-summary" maxlength="${MAX_SUMMARY_LENGTH}" rows="4" aria-describedby="diary-summary-prompt"></textarea>
       </div>
       <div class="diary-summary-actions">
-        <button type="submit" class="diary-submit" id="diary-summary-save">保存小结</button>
-        <output id="diary-summary-length" for="diary-summary" aria-label="字数"></output>
+        <button type="submit" class="diary-submit" id="diary-summary-save">Save reflection</button>
+        <output id="diary-summary-length" for="diary-summary" aria-label="Character count"></output>
       </div>
       <p class="diary-status" id="diary-summary-status" role="status" tabindex="-1"></p>
     </form>
-    <section class="diary-history" id="diary-history" aria-label="往日记录" hidden>
+    <section class="diary-history" id="diary-history" aria-label="Past Entries" hidden>
       <div class="diary-trend">
-        <h3>近七个岛上日</h3>
+        <h3>The past seven island days</h3>
         <p id="diary-trend"></p>
       </div>
       <div id="diary-entries"></div>
     </section>
-    <section class="diary-journal" id="diary-journal" aria-label="手记" hidden>
-      <nav class="tabbar" aria-label="手记分类">
-        <button type="button" data-journal-view="stories" aria-controls="diary-journal-content" aria-pressed="true" class="active">见闻</button>
-        <button type="button" data-journal-view="ranch" aria-controls="diary-journal-content" aria-pressed="false">牧场与鸡舍</button>
-        <button type="button" data-journal-view="training" aria-controls="diary-journal-content" aria-pressed="false">户外与兴趣</button>
+    <section class="diary-journal" id="diary-journal" aria-label="Field Notes" hidden>
+      <nav class="tabbar" aria-label="Field note categories">
+        <button type="button" data-journal-view="stories" aria-controls="diary-journal-content" aria-pressed="true" class="active">Stories</button>
+        <button type="button" data-journal-view="ranch" aria-controls="diary-journal-content" aria-pressed="false">Pasture &amp; Coop</button>
+        <button type="button" data-journal-view="training" aria-controls="diary-journal-content" aria-pressed="false">Outdoors &amp; Hobbies</button>
       </nav>
       <div class="diary-journal-content" id="diary-journal-content"></div>
     </section>
@@ -146,7 +147,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
   let journalView = 'stories';
 
   function showStorage() {
-    storage.textContent = storageAvailable ? '日记保存在此浏览器。' : '此浏览器无法保存日记，改动仅在当前页面保留。';
+    storage.textContent = storageAvailable ? 'Your journal is saved in this browser.' : 'This browser cannot save your journal. Your changes will last for this session.';
   }
 
   function refreshEntries() {
@@ -181,12 +182,12 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     const target = find('reply');
     const reply = selectedEntry()?.reply;
     const label = find('letter-label');
-    label.textContent = drafts.has(currentDay) && reply ? '上次保存的回信' : '岛上的回信';
+    label.textContent = drafts.has(currentDay) && reply ? 'Reply from your last save' : 'A letter from the island';
     target.replaceChildren();
     if (reply) {
       replyText(target, reply, 'h4');
     } else {
-      target.append(node('p', 'diary-letter-empty', '写下今天的感受，保存后就会收到一封回信。'));
+      target.append(node('p', 'diary-letter-empty', 'Write about how you felt today, then save your entry to get a letter.'));
     }
   }
 
@@ -209,7 +210,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     const value = recap.value.trim();
     find('summary-length').textContent = `${recap.value.length}/${MAX_SUMMARY_LENGTH}`;
     recapSave.disabled = value === saved;
-    recapSave.textContent = !value && saved ? '清除小结' : '保存小结';
+    recapSave.textContent = !value && saved ? 'Clear reflection' : 'Save reflection';
   }
 
   function draft() {
@@ -222,7 +223,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     status.textContent = '';
     updateFields();
     const label = find('letter-label');
-    label.textContent = drafts.has(currentDay) && saved?.reply ? '上次保存的回信' : '岛上的回信';
+    label.textContent = drafts.has(currentDay) && saved?.reply ? 'Reply from your last save' : 'A letter from the island';
   }
 
   function removeEntry(day) {
@@ -232,7 +233,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     recapDrafts.delete(day);
     if (day === currentDay) restoreFields();
     renderHistory();
-    status.textContent = storageAvailable ? `第 ${day} 天的日记已删除。` : `已从当前页面移除第 ${day} 天的日记。`;
+    status.textContent = storageAvailable ? `Day ${day} was deleted from your journal.` : `Day ${day} was removed from this session.`;
     status.focus({ preventScroll: true });
   }
 
@@ -240,7 +241,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     const details = node('details', 'diary-entry');
     const summary = node('summary', 'diary-entry-summary');
     const mood = MOODS.get(entry.mood);
-    summary.append(node('strong', '', `第 ${entry.day} 天`));
+    summary.append(node('strong', '', `Day ${entry.day}`));
     if (mood) summary.append(node('span', 'diary-entry-mood', mood.label));
     const excerpt = (entry.body || entry.reflection).replace(/\s+/g, ' ');
     summary.append(node('span', 'diary-entry-excerpt', excerpt));
@@ -249,23 +250,23 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
 
     if (entry.reflection) {
       const reflection = node('div', 'diary-entry-reflection');
-      reflection.append(node('h4', '', '我的小结'), node('p', '', entry.reflection));
+      reflection.append(node('h4', '', 'My Reflection'), node('p', '', entry.reflection));
       content.append(reflection);
     }
 
     if (entry.reply) {
       const letter = node('div', 'diary-entry-reply');
-      letter.append(node('p', 'diary-entry-reply-label', '当时的回信'));
+      letter.append(node('p', 'diary-entry-reply-label', 'Reply to this entry'));
       replyText(letter, entry.reply, 'h4');
       content.append(letter);
     }
 
-    const remove = button('diary-quiet diary-remove', '删除这篇日记');
+    const remove = button('diary-quiet diary-remove', 'Delete this entry');
     const confirm = node('div', 'diary-confirm');
     confirm.hidden = true;
-    const cancel = button('diary-quiet', '取消');
-    const apply = button('diary-quiet diary-remove', '确认删除');
-    confirm.append(node('span', '', `删除第 ${entry.day} 天的日记？`), cancel, apply);
+    const cancel = button('diary-quiet', 'Cancel');
+    const apply = button('diary-quiet diary-remove', 'Delete entry');
+    confirm.append(node('span', '', `Delete the entry for Day ${entry.day}?`), cancel, apply);
     remove.addEventListener('click', () => { remove.hidden = true; confirm.hidden = false; cancel.focus(); });
     cancel.addEventListener('click', () => { confirm.hidden = true; remove.hidden = false; remove.focus(); });
     apply.addEventListener('click', () => removeEntry(entry.day));
@@ -277,12 +278,12 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
   function renderHistory() {
     const { count, commonMood } = summarizeDiary(entries, currentDay);
     const mood = MOODS.get(commonMood);
-    const countLabel = count ? `有 ${count} 天留下了记录` : '这七天还没有记录';
-    find('trend').textContent = mood ? `${countLabel}，最常选「${mood.label}」。` : `${countLabel}。`;
+    const countLabel = count ? `${count} ${count === 1 ? 'day' : 'days'} with an entry.` : 'No entries in the past seven days.';
+    find('trend').textContent = mood ? `${countLabel} Most common mood: ${mood.label}.` : countLabel;
     const sorted = [...entries].sort((a, b) => b.day - a.day);
     savedList.replaceChildren(...(sorted.length
       ? sorted.map(historyEntry)
-      : [node('p', 'diary-history-empty', '保存第一篇日记后，就能来这里翻阅。')]));
+      : [node('p', 'diary-history-empty', 'Your saved entries will appear here.')]));
   }
 
   function renderJournal() {
@@ -304,7 +305,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     if (name === 'history') {
       renderHistory();
     } else if (name === 'summary') {
-      find('summary-day').textContent = `第 ${currentDay} 天`;
+      find('summary-day').textContent = `Day ${currentDay}`;
       recap.value = recapDrafts.get(currentDay) ?? selectedEntry()?.reflection ?? '';
       recapStatus.textContent = '';
       updateRecap();
@@ -354,8 +355,8 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     recapDrafts.delete(currentDay);
     recap.value = reflection;
     recapStatus.textContent = reflection
-      ? (storageAvailable ? '今天的小结已保存。' : '小结已暂存在当前页面。')
-      : (storageAvailable ? '今天的小结已清除。' : '已从当前页面移除小结。');
+      ? (storageAvailable ? 'Your reflection was saved.' : 'Your reflection was saved for this session.')
+      : (storageAvailable ? 'Your reflection was cleared.' : 'Your reflection was cleared from this session.');
     updateRecap();
     recapStatus.focus({ preventScroll: true });
   });
@@ -364,14 +365,14 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     currentMood = 'anxious';
     body.setCustomValidity('');
     draft();
-    status.textContent = '已填入虚构示例，尚未保存。';
+    status.textContent = 'A fictional sample was added. Save it if you want to keep it.';
     body.focus();
   });
   find('form').addEventListener('submit', (event) => {
     event.preventDefault();
     const note = body.value.trim().slice(0, MAX_LENGTH);
     if (!note) {
-      body.setCustomValidity('请写下一句话再保存。');
+      body.setCustomValidity('Write a line before saving.');
       body.reportValidity();
       return;
     }
@@ -384,7 +385,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
     });
     drafts.delete(currentDay);
     restoreFields();
-    status.textContent = storageAvailable ? '今天的日记已保存，回信到了。' : '日记已暂存在当前页面，回信到了。';
+    status.textContent = storageAvailable ? 'Your entry was saved and your letter has arrived.' : 'Your entry was saved for this session and your letter has arrived.';
     find('reply').scrollIntoView({ block: 'nearest' });
   });
 
@@ -399,7 +400,7 @@ export function connectDiary({ dialog, getDay, getJournalContent }) {
       previousFocus = trigger ?? document.activeElement;
       const day = getDay();
       currentDay = Number.isSafeInteger(day) && day > 0 ? day : 1;
-      find('day').textContent = `第 ${currentDay} 天`;
+      find('day').textContent = `Day ${currentDay}`;
       status.textContent = '';
       showView('write');
       dialog.showModal();

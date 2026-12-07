@@ -15,7 +15,7 @@
 .cabin::backdrop { background: #263c34a1; backdrop-filter: blur(3px); }
 .cabin[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .cabin-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 18px; border-bottom: 1px solid #e4d7bd; background: #f7f0df; }
-.cabin-header h2 { font: 700 1.48rem/1.15 'Songti SC', 'Noto Serif CJK SC', Georgia, serif; letter-spacing: .035em; }
+.cabin-header h2 { font: 700 1.48rem/1.15 Georgia, serif; letter-spacing: .035em; }
 .cabin-day { margin-top: 4px; color: #596b5e; font-size: .85rem; }
 .cabin-close { flex: 0 0 auto; }
 .cabin-close .icon { width: 16px; height: 16px; }

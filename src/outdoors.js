@@ -1,18 +1,18 @@
 export const OUTDOORS = {
   'npc-hiker': {
-    kind: 'climb', name: '攀岩', site: '西北丘陵',
-    lessons: ['先看看岩壁上的裂隙和能踩稳的凸面。', '脚站稳后再移动另一只手。', '身体贴近岩面，膝盖留一点弯度。', '找一处宽踏点停下来换手。', '最后沿浅色岩脊登上平台，我会在上面等你。'],
-    invite: '要不要和我学攀岩？',
+    kind: 'climb', name: 'Rock Climbing', site: 'Northwest Hills',
+    lessons: ['Look for cracks in the wall and ledges where you can get a good foothold.', 'Set your feet before you move your other hand.', 'Stay close to the rock and keep your knees slightly bent.', 'Find a wide foothold where you can stop and switch hands.', 'Follow the pale ridge up to the platform. I will meet you at the top.'],
+    invite: 'Want me to teach you how to rock climb?',
   },
   'npc-swimmer': {
-    kind: 'swim', name: '游泳', site: '静水湖',
-    lessons: ['今天先找岸边可以站稳的浅水。', '放松肩膀，抬头时看看你要游到哪。', '试着有节奏地交替划水。', '找浮标做参照，到浮标边可以歇会儿。', '湖湾里这条短路线最平静，我们可以一起游一趟。'],
-    invite: '要不要和我学游泳？',
+    kind: 'swim', name: 'Swimming', site: 'Stillwater Lake',
+    lessons: ['Let\'s start in the shallows by the shore, where you can stand comfortably.', 'Relax your shoulders, and when you lift your head, look where you want to go.', 'Try alternating your strokes at a steady pace.', 'Use a buoy as a landmark. You can rest when you get to it.', 'The water is calmest along this short route through the cove. We can swim it together.'],
+    invite: 'Want me to teach you how to swim?',
   },
   'npc-paddler': {
-    kind: 'row', name: '划船', site: '芦苇河',
-    lessons: ['先把桨举平，看看两侧船舷还有多少空间。', '船头要转弯时，试试用另一侧的桨推水。', '过芦苇弯的时候沿浮标靠近河心。', '回到靠岸的浅水处，记得先把桨收回船里。', '我已经划过这一段，河道上的三个小浮标可以带路。'],
-    invite: '要不要和我学划船？',
+    kind: 'row', name: 'Rowing', site: 'Reed River',
+    lessons: ['Hold both oars level and check how much room you have on either side.', 'To turn the bow, push the water on the opposite side.', 'Follow the buoys toward midstream as you pass the bend in the reeds.', 'Once you are back in the shallows, pull the oars in before you step ashore.', 'I have rowed this stretch before. Three little buoys mark the route.'],
+    invite: 'Want me to teach you how to row?',
   },
 };
 

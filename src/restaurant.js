@@ -27,41 +27,42 @@ export function connectRestaurant(state, { sync, notify, text }) {
     verb + '" data-value="' + text(value) + '"' + (disabled ? ' disabled' : '') + ' ' + attributes + '>' +
     text(label) + '</button>';
   const requirements = (recipe, ids = Object.keys(recipe.ingredients)) =>
-    ids.map((id) => ITEMS[id].name + ' × ' + recipe.ingredients[id]).join('、');
+    ids.map((id) => ITEMS[id].name + ' × ' + recipe.ingredients[id]).join(', ');
   const missing = (recipe) => Object.keys(recipe.ingredients).filter((id) => state.stock[id] < recipe.ingredients[id]);
   const guestsNow = (now) => getGuests(state, now).filter(({ arrived }) => arrived);
+  const canServe = (guest) => guest.asked && !guest.served && state.dishes[guest.recipeId] > 0;
 
   function guestStatus(guest) {
-    if (guest.served) return '已上菜';
-    if (!guest.asked) return '待问单';
-    if (state.dishes[guest.recipeId] > 0) return '可上菜';
-    if (state.cooking?.recipeId === guest.recipeId) return '烹饪中';
-    return '待制作';
+    if (guest.served) return 'Served';
+    if (!guest.asked) return 'Order needed';
+    if (canServe(guest)) return 'Ready to serve';
+    if (state.cooking?.recipeId === guest.recipeId) return 'Cooking';
+    return 'To cook';
   }
 
   function guestCard(guest) {
     const recipe = RECIPES[guest.recipeId];
     const line = guest.served ? guest.thanks : guest.asked ? guest.orderLine : guest.greeting;
     let order = '';
-    let controls = guest.conversation ? '' : action(guest.dialogueHistory.length ? '再聊几句' : '闲聊', 'chat', guest.id);
+    let controls = guest.conversation ? '' : action(guest.dialogueHistory.length ? 'Keep chatting' : 'Chat', 'chat', guest.id);
     if (!guest.served) {
       if (!guest.asked) {
-        controls = action('询问订单', 'ask', guest.id, true) + controls;
+        controls = action('Ask for order', 'ask', guest.id, true) + controls;
       } else {
-        order = '<p>所需食材　' + text(requirements(recipe)) + '</p>';
+        order = '<p>Ingredients: ' + text(requirements(recipe)) + '</p>';
         const gaps = missing(recipe);
         if (state.dishes[guest.recipeId] > 0) {
-          controls = action('上菜 · ' + recipe.price + ' 贝币', 'serve', guest.id, true) + controls;
+          controls = action('Serve · ' + recipe.price + ' shells', 'serve', guest.id, true) + controls;
         } else if (state.cooking?.recipeId !== recipe.id) {
-          if (gaps.length) order += '<p>还缺　' + text(gaps.map((id) =>
-            ITEMS[id].name + ' × ' + (recipe.ingredients[id] - state.stock[id])).join('、')) + '</p>';
-          controls = action('制作' + recipe.name + ' · ' + Math.ceil(recipe.duration / 1000) + ' 秒',
+          if (gaps.length) order += '<p>Missing: ' + text(gaps.map((id) =>
+            ITEMS[id].name + ' × ' + (recipe.ingredients[id] - state.stock[id])).join(', ')) + '</p>';
+          controls = action('Cook ' + recipe.name + ' · ' + Math.ceil(recipe.duration / 1000) + ' sec',
             'cook', recipe.id, true, gaps.length > 0 || Boolean(state.cooking)) + controls;
         }
       }
     }
-    return '<article class="counter-order"><h3>' + text(guest.name) + '</h3><p class="guest-line">「' +
-      text(line) + '」</p>' + order + '<div class="panel-bottom-buttons">' + controls + '</div>' +
+    return '<article class="counter-order"><h3>' + text(guest.name) + '</h3><p class="guest-line">“' +
+      text(line) + '”</p>' + order + '<div class="panel-bottom-buttons">' + controls + '</div>' +
       conversationContent(guest) + '</article>';
   }
 
@@ -70,11 +71,11 @@ export function connectRestaurant(state, { sync, notify, text }) {
     const history = guest.dialogueHistory;
     if (!active && !history.length) return '';
     const turnContent = ({ prompt, reply, followup }) =>
-      '<p class="guest-line">' + text(prompt) + '</p><p class="reply-text"><strong>我</strong>　' +
+      '<p class="guest-line">' + text(prompt) + '</p><p class="reply-text"><strong>You</strong> ' +
       text(reply) + '</p><p class="guest-line">' + text(followup) + '</p>';
     const past = history.length > 1
-      ? '<details><summary>过往对话（' + (history.length - 1) + '）</summary>' +
-        history.slice(0, -1).reverse().map(turn => '<p><strong>第 ' + turn.day + ' 天</strong></p>' +
+      ? '<details><summary>Earlier chats (' + (history.length - 1) + ')</summary>' +
+        history.slice(0, -1).reverse().map(turn => '<p><strong>Day ' + turn.day + '</strong></p>' +
           turnContent(turn)).join('') + '</details>'
       : '';
     const choices = active
@@ -82,17 +83,17 @@ export function connectRestaurant(state, { sync, notify, text }) {
         '</p><div class="choice-list" role="group" aria-labelledby="counter-conversation-prompt">' +
         active.choices.map(({ id, text: answer }) => action(answer, 'reply', guest.id + ':' + id)).join('') + '</div>'
       : '';
-    return '<section class="counter-conversation" aria-label="和' + text(guest.name) + '聊天">' +
-      '<h4 class="section-caption">闲聊</h4>' + past + (history.length ? turnContent(history.at(-1)) : '') +
+    return '<section class="counter-conversation" aria-label="Chat with ' + text(guest.name) + '">' +
+      '<h4 class="section-caption">Chat</h4>' + past + (history.length ? turnContent(history.at(-1)) : '') +
       choices + '</section>';
   }
 
   function menu() {
-    return '<section class="counter-menu"><h3>今日可做</h3><div class="rows">' + Object.values(RECIPES)
+    return '<section class="counter-menu"><h3>Today’s menu</h3><div class="rows">' + Object.values(RECIPES)
       .filter(({ id }) => skillAvailable(state, id))
       .map((recipe) => '<div class="action-row"><div><strong>' + text(recipe.name) + '</strong><p>' +
-        text(requirements(recipe)) + ' · ' + (state.dishes[recipe.id] || 0) + ' 份已做好</p></div>' +
-        action('备菜 · ' + Math.ceil(recipe.duration / 1000) + ' 秒', 'cook', recipe.id, false,
+        text(requirements(recipe)) + ' · ' + (state.dishes[recipe.id] || 0) + ' prepared</p></div>' +
+        action('Prep · ' + Math.ceil(recipe.duration / 1000) + ' sec', 'cook', recipe.id, false,
           Boolean(state.cooking) || missing(recipe).length > 0) + '</div>').join('') + '</div></section>';
   }
 
@@ -109,13 +110,13 @@ export function connectRestaurant(state, { sync, notify, text }) {
         return action(guest.name + ' · ' + guestStatus(guest), 'guest', guest.id, false, false,
           'aria-pressed="' + current + '"');
       }).join('');
-      body.innerHTML = '<h3 class="counter-section-title">晚餐客人</h3><p>到店 ' + arrivalCount + ' / ' + expected +
-        ' 位 · 已上菜 ' + state.served + ' 位 · ' + state.dinnerEarned + ' 贝币</p>' +
-        '<nav class="counter-queue" aria-label="选择到店客人">' + queue + '</nav>' +
-        (sceneGuest ? guestCard(sceneGuest) : '<p class="empty-note">第一位客人正在路上。</p>');
+      body.innerHTML = '<h3 class="counter-section-title">Dinner guests</h3><p>Arrived: ' + arrivalCount + ' / ' + expected +
+        ' · Served: ' + state.served + ' · ' + state.dinnerEarned + ' shells</p>' +
+        '<nav class="counter-queue" aria-label="Select a guest">' + queue + '</nav>' +
+        (sceneGuest ? guestCard(sceneGuest) : '<p class="empty-note">The first guest is on the way.</p>');
     } else {
-      body.innerHTML = '<h3 class="counter-section-title">开门前备菜</h3><p>餐厅 18:30 开门，今晚预计有 ' +
-        getGuests(state, now).length + ' 位客人。已经做好的菜可以按单端给客人。</p>' + menu();
+      body.innerHTML = '<h3 class="counter-section-title">Prep before opening</h3><p>The café opens at 18:30. Expected guests: ' +
+        getGuests(state, now).length + '. Serve prepared dishes when guests order them.</p>' + menu();
     }
     if (before?.counterAction) {
       const same = [...body.querySelectorAll('button')].find((item) =>
@@ -142,7 +143,7 @@ export function connectRestaurant(state, { sync, notify, text }) {
     const remaining = Math.max(0, job.readyAt - now);
     const ratio = Math.min(1, Math.max(0, 1 - remaining / Math.max(1, job.readyAt - job.startedAt)));
     const current = recipe.steps[Math.min(recipe.steps.length - 1, Math.floor(ratio * recipe.steps.length))];
-    const seconds = Math.ceil(remaining / 1000) + ' 秒';
+    const seconds = Math.ceil(remaining / 1000) + ' sec';
     if (jobName.textContent !== recipe.name) jobName.textContent = recipe.name;
     if (jobTime.textContent !== seconds) jobTime.textContent = seconds;
     if (step.textContent !== current) step.textContent = current;
@@ -173,15 +174,15 @@ export function connectRestaurant(state, { sync, notify, text }) {
     selectedId = null;
     sceneGuest = null;
     showMessage();
-    document.getElementById('counter-title').textContent = state.phase === 'evening' ? '餐厅操作台' : '邮局厨房';
-    viewLabel.textContent = '拖动鼠标环顾 · 点击客人或炉灶';
+    document.getElementById('counter-title').textContent = state.phase === 'evening' ? 'Café Counter' : 'Post Office Kitchen';
+    viewLabel.textContent = 'Drag to look around · Select a guest or the stove';
     dialog.showModal();
     if (!station) {
       try {
         station = createCounter(canvas);
       } catch (error) {
         console.error(error);
-        viewLabel.textContent = '3D 厨房未加载，仍可在右侧完成订单。';
+        viewLabel.textContent = 'The 3D kitchen could not load. You can complete orders using the controls on the right.';
       }
     }
     station?.resize();
@@ -198,7 +199,7 @@ export function connectRestaurant(state, { sync, notify, text }) {
     if (!dialog.open) return;
     const seat = sceneGuest ? (sceneGuest.seat + (state.day - 1) * 3) % 8 : undefined;
     station?.render(timestamp / 1000, {
-      seat, cooking: state.cooking, readyDish: sceneGuest && guestStatus(sceneGuest) === '可上菜',
+      seat, cooking: state.cooking, readyDish: sceneGuest && canServe(sceneGuest),
       weather: state.forecast.weather, phase: state.phase,
     });
   }
@@ -231,7 +232,7 @@ export function connectRestaurant(state, { sync, notify, text }) {
     }
     const control = body.querySelector('[data-counter-action="cook"]:not(:disabled), [data-counter-action="ask"], [data-counter-action="serve"]');
     if (control) control.focus();
-    else if (state.phase === 'evening') showMessage('客人的订单会显示在右侧。');
+    else if (state.phase === 'evening') showMessage('Guest orders appear on the right.');
   }
 
   dialog.addEventListener('click', (event) => {

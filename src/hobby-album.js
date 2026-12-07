@@ -3,67 +3,67 @@ import { HOBBY_COURSES, findHobby, hobbyProgress } from './hobby-courses.js';
 const milestones = [10, 30, 60, 80, 100];
 const annotations = {
   watercolor: [
-    '这一张从湿纸开始。你给远海留的那点空白，已经有光了。',
-    '你等上一层干了才落下一笔，两层蓝终于分开了。',
-    '这页的白浪只用了三笔。可以把画带去运动平原的露天舞台了。',
-    '你试着让冷紫和暖灰同时留在云底。把这张色稿也夹起来吧。',
-    '这次的海是你自己选的颜色。下一次，带一张新的纸去找苏珊娜。',
+    'You began this one on wet paper. The patch of white you left on the horizon already looks like light.',
+    'You waited for the first wash to dry, and now the two layers of blue stay distinct.',
+    'Three strokes were enough to paint the white surf. You can bring this to the Outdoor Stage in the Sports Fields.',
+    'You let a cool violet and a warm gray meet under the clouds. Clip this color study into the album too.',
+    'You picked your own colors for the sea this time. Bring a fresh sheet of paper when you visit Susanna.',
   ],
   crochet: [
-    '第一排线圈松一点，下一排就有地方让钩针进去。',
-    '换线的地方接得顺了。最初那个歪线圈也留在照片里吧。',
-    '试织的小片能平整地摊开了。也可以给舞台观众看一看。',
-    '收边没有把中心拉皱，这回换一张桌面拍整片花样。',
-    '最后一针藏进背面。去找陆青时，可以把剩下的线头也带上。',
+    'Keep the loops in the first row loose enough for the hook to slip into them on the next.',
+    'The color change is much smoother. Leave that first crooked loop in the photo too.',
+    'Your swatch lies flat now. You can show it to the audience at the Outdoor Stage.',
+    'The edging sits flat without puckering the center. Try photographing the whole pattern on another table.',
+    'The final stitch tucks neatly into the back. Bring your yarn scraps when you visit Lu Qing.',
   ],
   ukulele: [
-    '今天先练的是稳定的四拍。你松开手腕之后，声音就轻了。',
-    '这次换和弦时拍子还在。愿意的话，下次试着让音量也有变化。',
-    '两段已经能连起来。露天舞台的风里也听得见你的拍子。',
-    '你在句尾停了一拍，听起来像有人刚刚把门打开。',
-    '最后那段是你自己编的收尾，留给林弦听一听吧。',
+    'Today you worked on keeping four steady beats. Once you relaxed your wrist, the sound softened.',
+    'You kept the beat while changing chords. Try varying how loud you play next time, if you feel like it.',
+    'You can join the two passages now. Your rhythm will carry even in the wind at the Outdoor Stage.',
+    'You left a beat of silence at the end of the phrase. It sounds like someone just opened the door.',
+    'You made up that last ending yourself. Play it for Lin Xian when you see her.',
   ],
   photography: [
-    '第一格不用对着最漂亮的地方，把相机扶稳就可以按了。',
-    '你给窗边留了些阴影，底片洗出来还能看见墙上的纹路。',
-    '你挑照片时留住了背光的那格。可以把它带去舞台展示。',
-    '这两格挨在一起，能看出窗上的光走了多远。',
-    '整卷都洗完了。把底片条带去给周岚，她会陪你挑出第一张。',
+    'For your first frame, just hold the camera steady and press the shutter wherever you are.',
+    'You kept some shadow by the window. The wall texture still shows in the developed frame.',
+    'You kept the backlit frame in your selection. Bring it to the Outdoor Stage if you would like to show it.',
+    'Set these two frames side by side and you can see how far the light moved across the window.',
+    'The whole roll is developed. Bring the strips to Zhou Lan and she will help you choose the first print.',
   ],
   baking: [
-    '面团擀到差不多厚就停。照片里最歪的那一枚也值得留下。',
-    '曲奇放上烤盘后，四周记得留空，让它们能慢慢摊开。',
-    '出炉时边缘已经上色。等它们稍凉，就能带去露天舞台。',
-    '你开始会用颜色判断出炉的时机了，烤盘从炉里拿出来时很稳。',
-    '同一盘烤出几种形状。把最想留的一枚带给颜暖。',
+    'Once the dough is roughly even, stop rolling. That crooked cookie in the photo is worth keeping too.',
+    'Leave enough room between the cookies on the sheet so they can spread as they bake.',
+    'The edges have picked up color in the oven. Let the cookies cool a little before taking them to the Outdoor Stage.',
+    'You are starting to tell when the cookies are ready by their color. You held the tray steady as you took it out.',
+    'Several shapes came out of one batch. Take the one you most want to keep to Yan Nuan.',
   ],
   electronics: [
-    '把连接片压到底再开开关。这次请记住底座朝哪一边。',
-    '线路有了自己的次序，你已经能顺着接点找出松掉的积木。',
-    '小灯能稳定亮起来了。带着它去舞台时，先给大家看开关。',
-    '你试了两个亮度，弱一点的灯放在窗边也看得见。',
-    '按亮这套积木之前，你先把连接检查了一圈。秦秋会想看看你的布置。',
+    'Press the connectors all the way down before flipping the switch. Remember which way the board faced this time.',
+    'Your circuit has a clear path now. You can trace it to find a loose connection.',
+    'The little lamp stays lit now. When you take it to the Outdoor Stage, show everyone the switch first.',
+    'You tried two brightness levels. Even the dimmer lamp is visible by the window.',
+    'You checked the whole circuit before switching it on. Qin Qiu will want to see how you arranged it.',
   ],
   gardening: [
-    '土面刚变深就收壶。这盆苗喜欢少一点、慢一点的水。',
-    '换盆时旧土还抱着根。给空隙补一点土就可以了。',
-    '窗边的那株冒了新叶，你可以带它去露天舞台亮个相。',
-    '分出来的苗扶正了，再转一下面朝窗的方向。',
-    '两盆都长稳了。在盆底写下今天的日期，再带一盆去问花姨。',
+    'Tip the can back as soon as the soil darkens. This seedling likes a little water at a time, poured slowly.',
+    'The old soil is still holding the roots together. You only need enough fresh soil to fill the gaps.',
+    'The plant by the window has a new leaf. You can give it a little turn on the Outdoor Stage.',
+    'You straightened the seedling after separating it. Now turn it a little so it faces the window.',
+    'Both plants have settled in. Write today\'s date on the bottom and take one to Auntie Hua.',
   ],
   collecting: [
-    '你先挑了记得来处的一枚。把那个下午写在卡片背面吧。',
-    '你把旧港口的徽章放在一起，又留了个空位放下一枚。',
-    '给这件藏品写一行展签，就能带它去露天舞台展示了。',
-    '这两张纸卡的日期不一样，也可以记下你为什么把它们排在一处。',
-    '这一页很完整了。请沈砚看看你给收藏排的顺序吧。',
+    'You chose a pin whose origin you remember. Write a little about that afternoon on the back of the card.',
+    'You grouped the old harbor pins and left a space for the next one.',
+    'Write a line for this item\'s label and you can take it to the Outdoor Stage.',
+    'These two cards have different dates. You can record why you arranged them together.',
+    'This page feels complete. Ask Shen Yan what she thinks of the order you chose.',
   ],
   tennis: [
-    '今天的空挥先练转肩。你握拍留了余量，手腕就能跟上。',
-    '反手收拍时，重心已经回到两脚之间。先记住这个感觉。',
-    '正手和反手都顺了。去露天舞台报名时，也可以看看旁边的新球场。',
-    '刚才换方向那一下很稳。准备动作短一些，下一球就能接得上。',
-    '你已经能一边回球一边调整站位。下次去看看李槐的练习安排。',
+    'You practiced turning your shoulders in today\'s shadow swings. A loose grip gave your wrist time to follow.',
+    'Your weight came back between your feet as you finished the backhand. Remember that feeling.',
+    'Both strokes are smoother now. When you sign up at the Outdoor Stage, have a look at the courts next to it.',
+    'That change of direction was steady. Shorten the preparation a little and you will be ready for the next ball.',
+    'You can adjust your position while keeping a rally going now. Ask Li Huai about her next practice.',
   ],
 };
 
@@ -114,22 +114,22 @@ export default function renderHobbyAlbum(state, { action, selectedId, activeMile
   const choices = HOBBY_COURSES.map(item=>'<button type="button" data-hobby-action="album-course" data-value="' +
     item.id + '" aria-pressed="' + (item.id===course.id) + '">' + item.name + '</button>').join('');
   const leaves = milestones.map(value=>'<button type="button" data-hobby-action="album-milestone" data-value="' +
-    value + '" aria-label="' + value + ' 点经验留影" aria-pressed="' + (value===milestone) + '"' +
+    value + '" aria-label="' + value + ' XP photo" aria-pressed="' + (value===milestone) + '"' +
     (value>progress ? ' disabled' : '') + '>' + value + '</button>').join('');
-  let page = '<p>完成第一堂课后，这里会收录一张工坊留影。</p><div class="hobby-actions">' +
-    action('查看课程','course',course.id) + '</div>';
+  let page = '<p>Your first workshop photo will appear here after you finish a class.</p><div class="hobby-actions">' +
+    action('View class','course',course.id) + '</div>';
   if (milestone) {
     const image = photoOf(course,milestone,photo);
     const print = image ? '<figure class="hobby-album-print"><img src="' + image + '" width="448" height="288" alt="' +
-      course.name + '达到 ' + milestone + ' 点经验时的工坊留影"><figcaption>' + milestone + ' 点经验</figcaption></figure>' : '';
-    const note = '<blockquote class="hobby-album-note"><p>「' + annotations[course.id][milestones.indexOf(milestone)] +
-      '」</p><cite>' + course.teacher + ' 老师</cite></blockquote>';
+      course.name + ' at ' + milestone + ' XP in the workshop"><figcaption>' + milestone + ' XP</figcaption></figure>' : '';
+    const note = '<blockquote class="hobby-album-note"><p>' + annotations[course.id][milestones.indexOf(milestone)] +
+      '</p><cite>' + course.teacher + '</cite></blockquote>';
     page = '<div class="hobby-album-page"><div class="' + (print ? 'hobby-album-spread' : 'hobby-album-text-only') +
       '">' + print + note + '</div></div>';
   }
-  return '<section class="hobby-album" aria-label="成长相册"><h3>成长相册</h3>' +
-    '<div class="hobby-album-choices" role="group" aria-label="按课程翻阅相册">' + choices + '</div>' +
-    '<p class="hobby-album-progress"><strong>' + course.name + '</strong>　' + progress + ' / 100 经验</p>' +
-    page + '<div class="hobby-album-milestones" role="group" aria-label="按经验阶段翻阅照片">' + leaves + '</div>' +
-    (next ? '<p class="hobby-album-next">下一张留影在 ' + next + ' 点经验解锁。</p>' : '') + '</section>';
+  return '<section class="hobby-album" aria-label="Progress Album"><h3>Progress Album</h3>' +
+    '<div class="hobby-album-choices" role="group" aria-label="Browse the album by class">' + choices + '</div>' +
+    '<p class="hobby-album-progress"><strong>' + course.name + '</strong> · ' + progress + ' / 100 XP</p>' +
+    page + '<div class="hobby-album-milestones" role="group" aria-label="Browse photos by XP milestone">' + leaves + '</div>' +
+    (next ? '<p class="hobby-album-next">The next photo unlocks at ' + next + ' XP.</p>' : '') + '</section>';
 }

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在 HerIsland 经营一间邮局与餐厅的第三人称 3D 网页游戏。">
+  <meta name="description" content="Run a post office and café in HerIsland, a third-person 3D game you can play in your browser.">
   <meta name="theme-color" content="#f6f2e8">
-  <title>HerIsland · 岛屿邮局</title>
+  <title>HerIsland · Island Post Office</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./arrival.css">
   <link rel="stylesheet" href="./diary.css">
@@ -36,67 +36,67 @@
     <symbol id="i-silent" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Zm12 0 5 6m0-6-5 6"/></symbol>
   </svg>
 
-  <section class="arrival" id="arrival" data-step="title" role="dialog" aria-modal="true" aria-label="进入 HerIsland">
-    <img class="arrival-art" src="./assets/island-welcome.webp" alt="戴贝雷帽的主角和两只猫沿海边小路走向邮局">
+  <section class="arrival" id="arrival" data-step="title" role="dialog" aria-modal="true" aria-label="Enter HerIsland">
+    <img class="arrival-art" src="./assets/island-welcome.webp" alt="A woman in a beret and two cats follow a seaside path to the post office">
     <div class="arrival-title" id="arrival-title">
       <div class="arrival-seal" aria-hidden="true"><svg class="icon"><use href="#i-logo"/></svg></div>
       <h1>HerIsland</h1>
-      <p class="arrival-edition">岛屿邮局</p>
-      <p class="arrival-summary">收信、做饭，和两只猫一起慢慢逛岛。</p>
-      <button type="button" id="arrival-start" class="arrival-start"><span>进入岛屿</span><span aria-hidden="true">→</span></button>
-      <span class="arrival-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走 <kbd>E</kbd> 互动</span>
+      <p class="arrival-edition">Island Post Office</p>
+      <p class="arrival-summary">Collect mail, cook for the town, and explore the island with two cats.</p>
+      <button type="button" id="arrival-start" class="arrival-start"><span>Enter the island</span><span aria-hidden="true">→</span></button>
+      <span class="arrival-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk <kbd>E</kbd> Interact</span>
     </div>
-    <button type="button" class="arrival-sound" data-game-sound aria-label="关闭游戏声音" aria-pressed="true">
-      <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>声音开启</span>
+    <button type="button" class="arrival-sound" data-game-sound aria-label="Mute game audio" aria-pressed="true">
+      <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>Sound on</span>
     </button>
     <div id="arrival-loading" class="arrival-loading" tabindex="-1" hidden>
-      <h2>正在登岛</h2>
+      <h2>Arriving on the island</h2>
       <div class="arrival-walk" aria-hidden="true"><div id="arrival-walker" class="arrival-walker">
         <canvas id="arrival-actors"></canvas>
       </div></div>
-      <progress id="arrival-progress" max="100" value="0" aria-label="登岛加载进度"></progress>
-      <div class="arrival-load-status"><span id="arrival-status" role="status">准备岛屿</span><output id="arrival-percent" aria-hidden="true">0%</output></div>
+      <progress id="arrival-progress" max="100" value="0" aria-label="Island loading progress"></progress>
+      <div class="arrival-load-status"><span id="arrival-status" role="status">Preparing the island</span><output id="arrival-percent" aria-hidden="true">0%</output></div>
     </div>
     <div id="arrival-film" class="arrival-film" hidden>
       <div id="arrival-film-walker" class="arrival-film-walker" aria-hidden="true"></div>
-      <div class="arrival-caption"><span>HerIsland</span><strong>海螺镇</strong></div>
-      <button type="button" id="arrival-skip">跳过过场 <kbd>Esc</kbd></button>
+      <div class="arrival-caption"><span>HerIsland</span><strong>Conch Town</strong></div>
+      <button type="button" id="arrival-skip">Skip intro <kbd>Esc</kbd></button>
     </div>
     <div id="arrival-error" class="arrival-error" hidden role="alert">
-      <p>无法打开岛屿。请在支持 WebGL 2 的桌面浏览器中重试。</p>
-      <button type="button" id="arrival-retry" class="arrival-start">重试加载</button>
+      <p>The island could not load. Try again in a desktop browser with WebGL 2 support.</p>
+      <button type="button" id="arrival-retry" class="arrival-start">Try again</button>
     </div>
   </section>
 
   <div id="game-shell" inert>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
-      <div class="brand-text"><strong>HerIsland</strong><span>岛屿邮局</span></div>
+      <div class="brand-text"><strong>HerIsland</strong><span>Island Post Office</span></div>
     </div>
-    <div class="day-clock"><svg class="icon"><use id="clock-icon" href="#i-sun"/></svg><span id="day-label">第 1 天</span><span class="clock-divider"></span><strong id="clock-label">上午 · 08:00</strong></div>
-    <nav class="top-actions" aria-label="随身物品">
-      <div class="balance"><svg class="icon"><use href="#i-coin"/></svg><strong id="coins">24</strong><span>贝币</span></div>
-      <button type="button" class="toolbar-button game-sound" data-game-sound aria-label="关闭游戏声音" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>声音</span></button>
-      <button type="button" class="toolbar-button" id="bag-button"><svg class="icon"><use href="#i-bag"/></svg><span>背包</span></button>
-      <button type="button" class="toolbar-button" id="diary-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-diary"/></svg><span>她想日记</span></button>
+    <div class="day-clock"><svg class="icon"><use id="clock-icon" href="#i-sun"/></svg><span id="day-label">Day 1</span><span class="clock-divider"></span><strong id="clock-label">08:00</strong></div>
+    <nav class="top-actions" aria-label="Your items">
+      <div class="balance"><svg class="icon"><use href="#i-coin"/></svg><strong id="coins">24</strong><span>Shells</span></div>
+      <button type="button" class="toolbar-button game-sound" data-game-sound aria-label="Mute game audio" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span>Sound</span></button>
+      <button type="button" class="toolbar-button" id="bag-button"><svg class="icon"><use href="#i-bag"/></svg><span>Bag</span></button>
+      <button type="button" class="toolbar-button" id="diary-button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-diary"/></svg><span>Her Thoughts Journal</span></button>
     </nav>
   </header>
 
-  <main class="game-stage" id="stage" aria-label="HerIsland 3D 游戏场景">
-    <canvas id="world" aria-label="游戏画面。使用 WASD 移动，按住 Shift 跑步，向下拖动可从头顶俯视主角"></canvas>
+  <main class="game-stage" id="stage" aria-label="HerIsland 3D game world">
+    <canvas id="world" aria-label="Game view. Use WASD to walk, hold Shift to run, and drag down for an overhead view."></canvas>
     <div class="stage-shading"></div>
-    <section class="scene-title" aria-label="当前位置">
-      <div class="scene-tag"><svg class="icon"><use href="#i-pin"/></svg><span id="region-name">岛屿邮局</span></div>
-      <h1 id="region-heading">海螺镇</h1>
+    <section class="scene-title" aria-label="Current location">
+      <div class="scene-tag"><svg class="icon"><use href="#i-pin"/></svg><span id="region-name">Island Post Office</span></div>
+      <h1 id="region-heading">Conch Town</h1>
     </section>
 
-    <aside class="forecast" aria-label="天气预报">
-      <div class="forecast-title"><h2>岛上天气</h2><div id="forecast-tabs" class="forecast-tabs" aria-label="预报日期">
-        <button type="button" class="active" data-forecast="today" aria-pressed="true">今天</button><button type="button" data-forecast="tomorrow" aria-pressed="false">明天</button>
+    <aside class="forecast" aria-label="Weather forecast">
+      <div class="forecast-title"><h2>Island weather</h2><div id="forecast-tabs" class="forecast-tabs" aria-label="Forecast date">
+        <button type="button" class="active" data-forecast="today" aria-pressed="true">Today</button><button type="button" data-forecast="tomorrow" aria-pressed="false">Tomorrow</button>
       </div></div>
       <div class="forecast-stats">
-        <div class="forecast-stat"><span class="weather-icon"><svg class="icon"><use id="weather-icon" href="#i-sun"/></svg></span><strong id="weather">晴天</strong></div>
-        <div class="forecast-stat"><span class="weather-icon tide-icon"><svg class="icon"><use href="#i-tide"/></svg></span><strong id="tide">退潮</strong></div>
+        <div class="forecast-stat"><span class="weather-icon"><svg class="icon"><use id="weather-icon" href="#i-sun"/></svg></span><strong id="weather">Sunny</strong></div>
+        <div class="forecast-stat"><span class="weather-icon tide-icon"><svg class="icon"><use href="#i-tide"/></svg></span><strong id="tide">Low tide</strong></div>
       </div>
       <p id="forecast-note"></p>
     </aside>
@@ -104,42 +104,42 @@
     <div class="toast-area" id="toast-area" aria-live="polite"></div>
     <button type="button" class="interact" id="interact" hidden><kbd>E</kbd><span id="interact-text"></span></button>
 
-    <section id="sailing-guide" class="sailing-guide" aria-label="出港钓鱼" hidden>
+    <section id="sailing-guide" class="sailing-guide" aria-label="Sea fishing" hidden>
       <p id="sailing-course"></p>
-      <button type="button" id="sailing-fish" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-boat"/></svg>抛竿海钓</button>
+      <button type="button" id="sailing-fish" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-boat"/></svg>Cast your line</button>
     </section>
     <div id="herding-guide" class="herding-guide" hidden></div>
-    <section id="lake-guide" class="lake-guide" aria-label="湖畔垂钓" hidden>
-      <div class="lake-guide-title"><strong>湖畔垂钓</strong><output id="lake-time"></output></div>
-      <progress id="lake-progress" max="1" value="0" aria-label="等待鱼咬钩"></progress>
-      <p>到时自动收竿，可以先去附近走走。</p>
+    <section id="lake-guide" class="lake-guide" aria-label="Lake fishing" hidden>
+      <div class="lake-guide-title"><strong>Lake fishing</strong><output id="lake-time"></output></div>
+      <progress id="lake-progress" max="1" value="0" aria-label="Waiting for a bite"></progress>
+      <p>The line reels in automatically. Feel free to walk nearby while you wait.</p>
     </section>
 
-    <section class="itinerary" aria-label="岛上的一天">
-      <div class="itinerary-heading"><span class="eyebrow">岛上的一天</span><span id="itinerary-progress">上午</span></div>
-      <div class="itinerary-main"><span class="itinerary-icon"><svg class="icon"><use id="task-icon" href="#i-leaf"/></svg></span><div><h2 id="task-heading">在岛上采集食材</h2><p id="task-description">森林有蘑菇，退潮时可以去西南沙滩捡蛤蜊。</p></div></div>
-      <ol class="phase-strip" id="phase-strip" aria-label="时段">
-        <li data-phase="morning" class="active"><i></i>上午 <span>采集</span></li><li data-phase="afternoon"><i></i>下午 <span>邮局</span></li><li data-phase="evening"><i></i>晚上 <span>餐厅</span></li>
+    <section class="itinerary" aria-label="A day on the island">
+      <div class="itinerary-heading"><span class="eyebrow">A day on the island</span><span id="itinerary-progress">Morning</span></div>
+      <div class="itinerary-main"><span class="itinerary-icon"><svg class="icon"><use id="task-icon" href="#i-leaf"/></svg></span><div><h2 id="task-heading">Forage around the island</h2><p id="task-description">Look for mushrooms in the forest and gather clams on the southwest beach at low tide.</p></div></div>
+      <ol class="phase-strip" id="phase-strip" aria-label="Time of day">
+        <li data-phase="morning" class="active"><i></i>Morning <span>Forage</span></li><li data-phase="afternoon"><i></i>Afternoon <span>Mail</span></li><li data-phase="evening"><i></i>Evening <span>Café</span></li>
       </ol>
-      <button type="button" class="primary full-width" id="advance-button"><svg class="icon"><use href="#i-clock"/></svg><span id="advance-text">进入下午</span></button>
+      <button type="button" class="primary full-width" id="advance-button"><svg class="icon"><use href="#i-clock"/></svg><span id="advance-text">Start the afternoon</span></button>
     </section>
 
-    <section class="minimap" aria-label="小岛地图">
-      <div class="map-heading"><h2>岛屿地图</h2><span><svg class="icon"><use href="#i-compass"/></svg> 北</span></div>
-      <canvas id="map" width="560" height="372" aria-label="显示地理区域及主角位置与朝向的小岛地图"></canvas>
-      <div class="map-legend"><span class="map-player-dot"></span><span id="map-location">你在海螺镇</span></div>
+    <section class="minimap" aria-label="Island minimap">
+      <div class="map-heading"><h2>Island map</h2><span><svg class="icon"><use href="#i-compass"/></svg> N</span></div>
+      <canvas id="map" width="560" height="372" aria-label="Island map showing regions, your position, and the direction you are facing"></canvas>
+      <div class="map-legend"><span class="map-player-dot"></span><span id="map-location">You are in Conch Town</span></div>
     </section>
   </main>
 
   <footer class="controls">
-    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>行走</small></span><span><kbd>Shift</kbd><small>跑步</small></span><span><kbd>E</kbd><small>互动</small></span><span><kbd>拖动鼠标</kbd><small>旋转、俯视</small></span></div>
-    <div class="prototype-label"><span></span>油画场景</div>
+    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>Walk</small></span><span><kbd>Shift</kbd><small>Run</small></span><span><kbd>E</kbd><small>Interact</small></span><span><kbd>Drag mouse</kbd><small>Look around / overhead</small></span></div>
+    <div class="prototype-label"><span></span>Oil-painted scenery</div>
   </footer>
   </div>
 
   <dialog id="panel" class="panel" aria-labelledby="panel-title">
     <div class="panel-shell">
-      <div class="panel-top"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" type="button" class="icon-button" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="panel-top"><div><div id="panel-kicker" class="eyebrow"></div><h2 id="panel-title"></h2></div><button id="close-panel" type="button" class="icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
       <div id="panel-body" class="panel-body"></div>
       <div id="panel-feedback" class="panel-feedback" aria-live="polite"></div>
     </div>
@@ -147,19 +147,19 @@
   <dialog id="counter" class="counter" aria-labelledby="counter-title">
     <div class="counter-shell">
       <header class="panel-top">
-        <div><div id="counter-kicker" class="eyebrow">岛屿邮局 · 第一人称</div><h2 id="counter-title">餐厅操作台</h2></div>
-        <button id="close-counter" type="button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>返回岛上</button>
+        <div><div id="counter-kicker" class="eyebrow">Island Post Office · First-person view</div><h2 id="counter-title">Café Counter</h2></div>
+        <button id="close-counter" type="button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Back to the island</button>
       </header>
       <div class="counter-layout">
-        <section class="counter-view" aria-label="厨房">
-          <canvas id="counter-world" aria-label="第一人称厨房。拖动鼠标环顾，点击客人、备料区或炉灶进行互动。"></canvas>
-          <div class="counter-view-caption"><span id="counter-view-label">拖动鼠标环顾</span><button id="counter-stove" type="button" class="secondary" data-counter-action="station">查看炉灶</button></div>
+        <section class="counter-view" aria-label="Kitchen">
+          <canvas id="counter-world" aria-label="First-person kitchen. Drag to look around. Select a guest, prep area, or stove to interact."></canvas>
+          <div class="counter-view-caption"><span id="counter-view-label">Drag to look around</span><button id="counter-stove" type="button" class="secondary" data-counter-action="station">Check the stove</button></div>
         </section>
-        <section class="counter-orders" aria-label="订单与烹饪">
+        <section class="counter-orders" aria-label="Orders and cooking">
           <div id="counter-body"></div>
           <div id="counter-job" class="counter-job" hidden>
             <div class="counter-job-heading"><strong id="counter-job-name"></strong><span id="counter-time"></span></div>
-            <progress id="counter-progress" aria-label="烹饪进度" max="1" value="0"></progress>
+            <progress id="counter-progress" aria-label="Cooking progress" max="1" value="0"></progress>
             <p id="counter-step"></p>
           </div>
           <div id="counter-feedback" class="counter-feedback" aria-live="polite"></div>
@@ -170,29 +170,29 @@
   <dialog id="outdoor" class="counter outdoor" aria-labelledby="outdoor-title">
     <div class="counter-shell">
       <header class="panel-top">
-        <div><div class="eyebrow">岛上活动</div><h2 id="outdoor-title"></h2></div>
-        <button id="close-outdoor" type="button" class="secondary">回到岛上</button>
+        <div><div class="eyebrow">Island activities</div><h2 id="outdoor-title"></h2></div>
+        <button id="close-outdoor" type="button" class="secondary">Back to the island</button>
       </header>
-      <div class="outdoor-view"><canvas id="outdoor-world" aria-label="使用 WASD 或方向键到达三个路线目标"></canvas></div>
+      <div class="outdoor-view"><canvas id="outdoor-world" aria-label="Use WASD or the arrow keys to reach the three checkpoints"></canvas></div>
       <footer class="outdoor-caption"><p id="outdoor-guidance"></p><strong id="outdoor-progress" aria-live="polite"></strong></footer>
     </div>
   </dialog>
   <dialog class="diary" id="diary" aria-labelledby="diary-title"></dialog>
   <dialog class="cabin" id="cabin" aria-labelledby="cabin-title">
     <header class="cabin-header">
-      <div><h2 id="cabin-title">海边小屋</h2><p class="cabin-day"></p></div>
-      <button type="button" class="secondary cabin-close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>回到岛上</button>
+      <div><h2 id="cabin-title">Seaside Cottage</h2><p class="cabin-day"></p></div>
+      <button type="button" class="secondary cabin-close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Back to the island</button>
     </header>
     <div class="cabin-layout">
-      <div class="cabin-scene"><canvas aria-label="海边小屋室内，摆有衣橱、猫碗、猫砂盆和兴趣墙" aria-describedby="cabin-walk-hint"></canvas><p class="cabin-walk-hint" id="cabin-walk-hint"><kbd>WASD</kbd> 或方向键行走 <kbd>Shift</kbd> 快走</p><p class="cabin-room-error" hidden>室内画面暂时无法载入。右侧功能仍可使用。</p></div>
-      <section class="cabin-sidebar" aria-label="小屋功能">
-        <nav class="cabin-nav" aria-label="小屋功能"></nav>
+      <div class="cabin-scene"><canvas aria-label="Inside the Seaside Cottage, with a wardrobe, cat bowls, a litter box, and a hobby wall" aria-describedby="cabin-walk-hint"></canvas><p class="cabin-walk-hint" id="cabin-walk-hint"><kbd>WASD</kbd> or arrow keys to walk <kbd>Shift</kbd> to run</p><p class="cabin-room-error" hidden>The room could not load. You can still use the controls on the right.</p></div>
+      <section class="cabin-sidebar" aria-label="Cottage activities">
+        <nav class="cabin-nav" aria-label="Cottage activities"></nav>
         <div class="cabin-content" id="cabin-content"></div>
         <p class="cabin-feedback" role="status" tabindex="-1"></p>
       </section>
     </div>
   </dialog>
-  <noscript>请在支持 JavaScript 的桌面浏览器中打开 HerIsland。</noscript>
+  <noscript>Open HerIsland in a desktop browser with JavaScript enabled.</noscript>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

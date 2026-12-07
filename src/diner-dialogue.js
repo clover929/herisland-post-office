@@ -1,129 +1,129 @@
 export const guestTopics = {
   yao: [
     {
-      prompt: '今天我把鞋拎在手里，沿着浪边走回了镇上。你喜欢一个人走，还是约人一起？',
+      prompt: 'Today I carried my shoes and walked back to town along the water. Do you like walking on your own, or do you ask someone to come along?',
       choices: [
-        { reply: '一个人走，可以随时停下来。', followup: '是啊。我今天特地在一块石头旁停了好久，等一小群鱼游过去。' },
-        { reply: '我喜欢走着走着聊起来。', followup: '那下次一起走吧。我知道一段路，走到一半还能坐下来。' },
+        { reply: 'I like walking alone. I can stop whenever I want.', followup: 'Exactly. Today I stopped by a rock for ages to watch a little school of fish go by.' },
+        { reply: 'I like when a walk turns into a conversation.', followup: 'Then let’s walk together next time. I know a path with a place to sit halfway along.' },
       ],
     },
     {
-      prompt: '邮局两只猫看见我，一只过来闻我的鞋，另一只连眼睛也没睁。你怎么和它们打招呼？',
+      prompt: 'The two post office cats saw me. One came over to sniff my shoes. The other didn’t even open its eyes. How do you say hello to them?',
       choices: [
-        { reply: '我让它们自己过来。', followup: '我明天也等一等。说不定它会先对我眨眼睛。' },
-        { reply: '熟了以后，我会叫它们的名字。', followup: '那我等它先记住我。今天算是见过第二面了。' },
+        { reply: 'I let them come to me.', followup: 'I’ll wait a little tomorrow. Maybe it’ll blink at me first.' },
+        { reply: 'Once they know me, I call them by name.', followup: 'Then I’ll wait until it remembers me. Today makes two visits.' },
       ],
     },
   ],
   lin: [
     {
-      prompt: '今天的面包我少烤了一会儿，孩子说更喜欢这样。你喜欢脆一点还是软一点？',
+      prompt: 'I took the bread out a little early today. My daughter says she likes it better that way. Do you like it crusty or soft?',
       choices: [
-        { reply: '脆皮裹着软面包，刚刚好。', followup: '我下次把烤箱开热点，试着留住外壳那一层脆。' },
-        { reply: '我想尝尝她说的软面包。', followup: '好，我留一个小的给你。切开时记得闻闻。' },
+        { reply: 'A crisp crust with soft bread inside is just right.', followup: 'I’ll turn the oven up a bit next time and see if I can keep the crust crisp.' },
+        { reply: 'I’d like to try the soft bread she likes.', followup: 'I’ll save you a little loaf. Give it a sniff when you cut into it.' },
       ],
     },
     {
-      prompt: '我记菜谱的时候总爱写「少许」。想教孩子做饭，她问我那到底有多少。',
+      prompt: 'I always write “a little” in my recipes. I tried to teach my daughter to cook and she asked me how much that actually was.',
       choices: [
-        { reply: '下次你们做的时候，可以让她自己尝。', followup: '那我先不告诉她该放多少，试试她喜欢的味道。' },
-        { reply: '把你平常放的那一勺和她量一遍吧。', followup: '对，就用我家那把弯了柄的旧勺。量完写在食谱角上。' },
+        { reply: 'Next time you cook together, let her taste it for herself.', followup: 'I’ll let her decide how much to add and see what she likes.' },
+        { reply: 'Measure out your usual spoonful together.', followup: 'Yes, with that old spoon at home with the bent handle. We can jot it down in the corner of the recipe.' },
       ],
     },
   ],
   mo: [
     {
-      prompt: '我遇到一个在海边画云的人。云变了，她也没改原来的颜色。你会把那一笔留着吗？',
+      prompt: 'I met someone painting clouds by the sea. The clouds changed and she left the first color where it was. Would you leave that brushstroke?',
       choices: [
-        { reply: '我会留着，那一笔是刚才看到的云。', followup: '她也这么说。看久了，画上有早一点的天，也有晚一点的天。' },
-        { reply: '我可能会让两层颜色叠在一起。', followup: '那会好看。我也想试试，让新的颜色透出一点旧颜色。' },
+        { reply: 'I’d keep it. That’s the cloud you saw a moment ago.', followup: 'That’s what she said, too. Look for a bit, and you can see the sky from earlier and later in the same painting.' },
+        { reply: 'I might layer one color over the other.', followup: 'That would look lovely. I’d like to try leaving a little of the first color showing through.' },
       ],
     },
     {
-      prompt: '我把今晚空出来，本来很想做点什么。坐下之后却发现，什么都不做也挺好。',
+      prompt: 'I cleared my evening, thinking I ought to do something with it. Once I sat down, I found I rather liked doing nothing.',
       choices: [
-        { reply: '我有时会给自己泡一壶茶，坐到茶凉。', followup: '听上去刚刚好。我回去找找那个总舍不得用的杯子。' },
-        { reply: '你可以一直坐到想起来走走的时候。', followup: '那我就再坐一会。外面的光还没完全暗。' },
+        { reply: 'Sometimes I make a pot of tea and sit until it goes cold.', followup: 'That sounds just right. I’ll go home and find the cup I always save for a special occasion.' },
+        { reply: 'You can sit until you feel like getting up for a walk.', followup: 'I’ll stay a little longer, then. There’s still some light outside.' },
       ],
     },
   ],
   he: [
     {
-      prompt: '我从后山找到一条回家的小路。草太长，看不清脚下，但走到中间能看到镇上的灯。',
+      prompt: 'I found a path home behind the hill. The grass hides your feet, but halfway along you can see the lights in town.',
       choices: [
-        { reply: '哪天白天我们一起去认认路吧。', followup: '好呀。路口有一丛很高的草，我用一颗白石头做了记号。' },
-        { reply: '我也喜欢灯刚亮起来的时候。', followup: '是的。那会儿天还没黑，屋里的人已经开始做自己的事了。' },
+        { reply: 'Let’s go and learn the route together in daylight sometime.', followup: 'Sure. There’s a tall clump of grass at the turn. I marked it with a white stone.' },
+        { reply: 'I love the moment when the lights come on, too.', followup: 'Yes. It’s still light outside, and everyone indoors is starting on whatever they do in the evening.' },
       ],
     },
     {
-      prompt: '姐姐今天提前问我周末能不能帮忙。我说想留半天给自己，心里还是有点过意不去。',
+      prompt: 'My sister asked in advance if I could help this weekend. I said I wanted half a day to myself. I still feel a little guilty.',
       choices: [
-        { reply: '她特地问你，也给你留了回答的余地。', followup: '她听完就说「那我另想办法」。倒是我自己还在反复想。' },
-        { reply: '那半天有想做的事吗？', followup: '想把那本看了一半的书读完。就坐在家里的窗边读。' },
+        { reply: 'She asked ahead of time and gave you room to answer.', followup: 'She said, “I’ll work something out.” I’m the one still thinking about it.' },
+        { reply: 'Is there something you’d like to do with your half-day?', followup: 'I want to finish the book I’m halfway through. Just sit and read it by my window.' },
       ],
     },
   ],
   ti: [
     {
-      prompt: '雨停的时候鸟叫得特别响。我只在记事本上写了时间，现在有点后悔没多写一句。',
+      prompt: 'The birds were especially loud when the rain stopped. I only wrote down the time in my notebook. Now I wish I’d written a little more.',
       choices: [
-        { reply: '现在还能写，记得哪一句就写哪一句。', followup: '那我就写「远处先叫了一声，近处才跟着叫」。' },
-        { reply: '留一个时间也很好，你看到就会想起来。', followup: '以后我翻到那一页，也许先想起写字时闻到的雨气。' },
+        { reply: 'You can still write a line about whatever you remember.', followup: 'I’ll write, “First came a call in the distance. Then another answered closer by.”' },
+        { reply: 'A time is enough, too. It can bring the whole thing back.', followup: 'When I turn to that page one day, I might remember the smell of rain first.' },
       ],
     },
     {
-      prompt: '我想在信封里夹张小画，画的是窗台上的鸟。但它有一只脚被我画歪了。',
+      prompt: 'I want to slip a little picture of the bird on my windowsill into an envelope. I drew one of its feet all crooked.',
       choices: [
-        { reply: '歪一点，收信的人也会认出来。', followup: '那我就在旁边画一盆花，让它站得更稳一点。' },
-        { reply: '在信里写写那只鸟后来飞到哪儿了。', followup: '我记得它停在对面的窗沿。我会把那扇窗也画进去。' },
+        { reply: 'They’ll know what it is, crooked foot and all.', followup: 'I’ll draw a flowerpot beside it, so it has something steady to stand on.' },
+        { reply: 'Tell them where the bird flew afterward.', followup: 'It landed on the ledge across the way. I’ll draw that window, too.' },
       ],
     },
   ],
   xue: [
     {
-      prompt: '今天有个第一次坐船的人问我，什么地方能同时看到码头和海。我想了想才回答。',
+      prompt: 'Someone taking her first boat ride asked me where she could see the pier and the sea at the same time. I had to think for a moment.',
       choices: [
-        { reply: '坐在船尾，可以看码头慢慢变小。', followup: '我给她挑的也是船尾。开船时她还朝我挥了手。' },
-        { reply: '靠窗吧，就算起风也能看。', followup: '等再起风，我给下一个问我座位的人留这个位置。' },
+        { reply: 'From the stern, you can watch the pier get smaller.', followup: 'That’s the spot I picked for her, too. She waved as the boat pulled away.' },
+        { reply: 'A window seat works, even when the wind picks up.', followup: 'Next time it’s windy, I’ll keep that seat for whoever asks.' },
       ],
     },
     {
-      prompt: '我们下午给栈桥补了漆。太阳一偏，原本的灰就成了淡紫，你有看到吗？',
+      prompt: 'We touched up the pier this afternoon. When the sun got low, the gray looked like pale lilac. Did you see it?',
       choices: [
-        { reply: '有一块看起来比海面还亮。', followup: '那块是我补的。我原来怕颜色调太浅，现在倒挺喜欢。' },
-        { reply: '没留意，明天下午我想过去看看。', followup: '沿船桩往里走第三块木板最好认。我把刷子靠在旁边。' },
+        { reply: 'One part looked brighter than the sea.', followup: 'That was my patch. I thought I’d mixed the paint too pale, but I quite like it now.' },
+        { reply: 'I missed it. I’ll go and look tomorrow afternoon.', followup: 'The third plank in from the mooring post is easiest to spot. I left the brush leaning beside it.' },
       ],
     },
   ],
   lu: [
     {
-      prompt: '我穿着黄雨靴一路踩水。回来发现裤脚全湿了，心情却比早上好。',
+      prompt: 'I splashed through puddles all the way home in my yellow boots. My cuffs were soaked, but I felt better than I did this morning.',
       choices: [
-        { reply: '我也喜欢用脚把倒影踩散。', followup: '有一片水把邮局照得很完整，我绕开了。下一片就踩了个痛快。' },
-        { reply: '回去先换双干袜子，再泡杯热的。', followup: '好，我有一双搭雨靴正好的厚袜子，挂在进门那把椅子上。' },
+        { reply: 'I like breaking up reflections with my feet, too.', followup: 'One puddle had the whole post office in it, so I went around. Then I stamped right through the next one.' },
+        { reply: 'Change into dry socks and make yourself a hot drink when you get in.', followup: 'I will. I’ve got a pair of thick socks for my boots, right on the chair by the door.' },
       ],
     },
     {
-      prompt: '沙滩退潮以后有一串猫脚印。我跟了几步，到了石头边就找不到了。',
+      prompt: 'When the tide went out, I saw a string of paw prints on the beach. I followed them for a while and lost them at a rock.',
       choices: [
-        { reply: '也许猫就在石头后面晒太阳。', followup: '可惜我走得太急。下次遇到我就先在旁边等一会。' },
-        { reply: '它可能不想让你知道它走去哪儿。', followup: '那我就记住脚印到石头为止。剩下的让它自己留着。' },
+        { reply: 'Maybe the cat was sunning itself behind the rock.', followup: 'I was in too much of a hurry. Next time I’ll wait nearby a little longer.' },
+        { reply: 'Maybe the cat wanted to keep where it went to itself.', followup: 'I’ll remember the paw prints as far as the rock. The rest can be the cat’s secret.' },
       ],
     },
   ],
   zhi: [
     {
-      prompt: '师傅让我独自系了一根缆绳。我站在那儿看了好一会，它一直没松。',
+      prompt: 'My mentor let me tie a mooring line by myself. I stood there watching for a long time and it never came loose.',
       choices: [
-        { reply: '下次就能带新学徒去看你怎么系了。', followup: '我先把手势记熟吧。第一步最容易做反，我真的做反过。' },
-        { reply: '回去之前你又回头看了一眼吧？', followup: '回头两次。第二次看到它还牢牢的，我才放下心。' },
+        { reply: 'Next time you can show a new apprentice how it’s done.', followup: 'I’ll get the moves down first. The first step is easy to do backwards. I’ve done it myself.' },
+        { reply: 'Did you look back one more time before you left?', followup: 'Twice. I could relax when I saw it was still tight the second time.' },
       ],
     },
     {
-      prompt: '学修船的时候，有人问我怎么现在才来。我本来想说很多，最后只说我想来。',
+      prompt: 'When I started boat repair, someone asked why I’d come so late. I had a lot of answers in my head. In the end I just said I wanted to be there.',
       choices: [
-        { reply: '这句话已经够回答他了。', followup: '说出来以后，我自己也比进门时更相信这件事。' },
-        { reply: '等修好第一条船，你最想去哪儿？', followup: '绕过北边那道岩脊。到了听不见码头的地方，我就停一会。' },
+        { reply: 'That was enough of an answer.', followup: 'Once I said it out loud, I believed it a little more myself.' },
+        { reply: 'Where would you like to go once you fix your first boat?', followup: 'Past the rocky point to the north. I’ll stop for a while when I can’t hear the pier anymore.' },
       ],
     },
   ],

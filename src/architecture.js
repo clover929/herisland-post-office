@@ -368,7 +368,7 @@ function storefront(home,kit,d,h,role,trim) {
     const z = d*.5;
     kit.panel('#567269',0,2.31,z+.089,1.62,.358,.12,'wood',STILL,.022);
     kit.panel('#deceb0',0,2.31,z+.155,1.49,.294,.036,'wood',STILL,.015);
-    paintSign(home,'海 边 小 屋','',0,2.31,z+.178,1.39,.254,'#deceb0','#394f44','#6f8a79');
+    paintSign(home,'SEASIDE COTTAGE','',0,2.31,z+.178,1.39,.254,'#deceb0','#394f44','#6f8a79');
     return;
   }
   const post = role === 'post';
@@ -381,9 +381,9 @@ function storefront(home,kit,d,h,role,trim) {
   kit.panel(INK,0,y,z+.073,w+.134,.664,.16,'wood',STILL,.025);
   kit.panel(board,0,y,z+.156,w+.036,.577,.099,'wood',STILL,.016);
   const titles = {
-    post: ['海 岛 邮 局','H E R I S L A N D  P O S T   &   C A F É'],
-    store: ['岛 上 杂 货','I S L A N D   P R O V I S I O N S'],
-    hobbies: ['兴 趣 社 区','潮 汐 镇 共 同 工 坊'],
+    post: ['ISLAND POST OFFICE','H E R I S L A N D  P O S T   &   C A F É'],
+    store: ['GENERAL STORE','I S L A N D   P R O V I S I O N S'],
+    hobbies: ['HOBBY WORKSHOP','CONCH TOWN COMMUNITY STUDIO'],
   };
   paintSign(home,...titles[role],0,y,z+.207,w-.096,.488,post ? '#e5ca94' : '#dbcfaa',post ? '#543f36' : '#3e5748',border);
   for (const side of [-1,1]) kit.ball(BRASS,side*(w*.5+.018),y,z+.209,.027,.027,.016);
@@ -517,7 +517,7 @@ export function createArchitecture(renderer, groupAt, ground, walkHeight, obstac
     signKit.panel(INK,0,1.434,0,1.61,.396,.135,'wood',STILL,.022);
     signKit.panel('#b89569',0,1.434,.062,1.533,.333,.083,'wood',STILL,.012);
     for (const side of [-1,1]) signKit.ball(BRASS,side*.757,1.429,.116,.027,.026,.017);
-    paintSign(sign,'帆 船 码 头','',0,1.432,.105,1.443,.279,'#ddc497','#55463e','#82684e');
+    paintSign(sign,'SAILING PIER','',0,1.432,.105,1.443,.279,'#ddc497','#55463e','#82684e');
     signKit.finish();
   }
   return {house,dock};

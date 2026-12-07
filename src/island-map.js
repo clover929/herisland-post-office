@@ -3,10 +3,10 @@ const land = '#b2c39c';
 const water = '#80b2b0';
 const orchardColors = { apple: '#c89a82', cherry: '#b7889f', lemon: '#d9c678' };
 export const REGION_NAMES = {
-  town: '海螺镇', forest: '风吹森林', harbor: '东岸港口', beach: '拾贝沙滩',
-  sea: '环岛海域', waterfall: '风帘瀑布', hill: '西北丘陵', cliff: '听风崖',
-  mountain: '青松山', lake: '静水湖', river: '芦苇河', ranch: '高地牧场',
-  orchard: '高坡果园', sports: '运动平原', garden: '湖边菜园',
+  town: 'Conch Town', forest: 'Windwood Forest', harbor: 'East Shore Harbor', beach: 'Shell Beach',
+  sea: 'Island Waters', waterfall: 'Windveil Falls', hill: 'Northwest Hills', cliff: 'Listening Cliff',
+  mountain: 'Pinecrest Mountain', lake: 'Stillwater Lake', river: 'Reed River', ranch: 'Highland Pasture',
+  orchard: 'Hillside Orchard', sports: 'Sports Fields', garden: 'Lakeside Garden',
 };
 
 export function mapProjection(bounds, width, height) {
@@ -32,15 +32,15 @@ function labelsFor(landmarks) {
 
 function drawLabels(context, project, labels, width, height) {
   const placed = [];
-  context.font = '650 11px "PingFang SC", system-ui';
+  context.font = `650 ${width < 210 ? 9 : 10}px system-ui`;
   context.textBaseline = 'middle';
   for (const { label, position } of labels) {
     const [px, py] = project(...position);
     const textWidth = context.measureText(label).width;
     const right = px + 7;
     const left = px - textWidth - 7;
-    const choices = [[right, py], [left, py], [right, py - 13], [left, py - 13],
-      [right, py + 13], [left, py + 13]];
+    const choices = [0, -13, 13, -26, 26].flatMap(offset =>
+      [[right, py + offset], [left, py + offset]]);
     const candidate = choices.map(([xx, yy]) => ({ xx, yy, right: xx + textWidth }))
       .find((p) => p.xx >= 4 && p.right <= width - 4 && p.yy >= 7 && p.yy < height - 6 &&
         !placed.some((other) => Math.abs(p.yy - other.yy) < 14 && p.xx < other.right + 5 && p.right > other.xx - 5));

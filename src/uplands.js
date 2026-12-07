@@ -166,19 +166,19 @@ export function uplandWet(x,z,margin=.35) {
 }
 
 export const uplandPoints = [
-  {id:'field-potato',name:'坡地土豆',type:'forage',item:'potato',amount:2,x:-17,z:-27},
-  {id:'garden-tomato',name:'河畔番茄',type:'forage',item:'tomato',x:-7.9,z:-30.34},
-  {id:'npc-swimmer',name:'游泳的阿澄',type:'npc',x:-21,z:-34.2,dialog:[
-    '茉莉今天没去游泳，我就自己来听瀑布啦。水面看着静，在里面听到的全是细小的气泡声。',
-    '如果你在湖边歇一会儿，记得把鞋放到岸上那块晒暖的石头旁边。它比长椅还舒服。',
+  {id:'field-potato',name:'Hillside potatoes',type:'forage',item:'potato',amount:2,x:-17,z:-27},
+  {id:'garden-tomato',name:'Riverside tomatoes',type:'forage',item:'tomato',x:-7.9,z:-30.34},
+  {id:'npc-swimmer',name:'Acheng the Swimmer',type:'npc',x:-21,z:-34.2,dialog:[
+    'Moli skipped her swim today, so I came to listen to the falls on my own. The surface looks still, but underwater you hear all these tiny bubbles.',
+    'If you take a break by the lake, leave your shoes by the sun-warmed rock on the shore. It’s more comfortable than a bench.',
   ]},
-  {id:'npc-paddler',name:'划船的闻溪',type:'npc',x:-5,z:-34.5,dialog:[
-    '顺水划我能一口气到下游，回来的沿路才有空看那些芦苇。我今天想划慢一点。',
-    '河边木桥可以去北岸。过桥往左走，有一条从湖背面上山的路。',
+  {id:'npc-paddler',name:'Wenxi the Boatwoman',type:'npc',x:-5,z:-34.5,dialog:[
+    'I can ride the current downstream in one go. I usually only notice the reeds on my way back. I think I’ll take it slower today.',
+    'The wooden bridge takes you to the north bank. Turn left after crossing and you’ll find a trail up the mountain behind the lake.',
   ]},
-  {id:'npc-hiker',name:'登山的静岚',type:'npc',x:-34,z:-51,dialog:[
-    '从这儿看，港口的屋顶只剩下一小块红。以前我总想快点到山顶，现在觉得在弯道停下看看也很好。',
-    '雨后山路颜色会更深。别急着下去，靠湖那一侧的草还留着一点太阳。',
+  {id:'npc-hiker',name:'Jinglan the Hiker',type:'npc',x:-34,z:-51,dialog:[
+    'From up here, the harbor roof is just a fleck of red. I used to rush for the summit. These days I like to stop and look at the bends.',
+    'The mountain trail goes darker after a rain. Take your time going down. There’s still a little sun on the grass facing the lake.',
   ]},
 ];
 
@@ -198,17 +198,17 @@ export const mapData={
   pasture:pastureOutline,
   sports:sportsOutline,
   landmarks:[
-    {x:-20,z:-41,label:'静水湖',kind:'lake'},
-    {x:-31.2,z:-42.65,label:'风帘瀑布',kind:'waterfall'},
-    {x:-34,z:-51,label:'西北丘陵',kind:'hill'},
-    {x:-43,z:-45,label:'听风崖',kind:'cliff'},
-    {x:5,z:-34.6,label:'芦苇河',kind:'river'},
-    {x:BRIDGE.x,z:BRIDGE.z,label:'木桥',kind:'bridge'},
-    {x:-59.1,z:-67.2,label:'高地牧场',kind:'ranch'},
-    {x:-48.5,z:-61.9,label:'鸡舍',kind:'coop'},
-    {x:-48.2,z:-81,label:'青松山',kind:'mountain'},
-    {x:-78.6,z:-94,label:'高坡果园',kind:'orchard'},
-    {x:Sports.x,z:Sports.z,label:'运动平原',kind:'sports'},
+    {x:-20,z:-41,label:'Stillwater Lake',kind:'lake'},
+    {x:-31.2,z:-42.65,label:'Windveil Falls',kind:'waterfall'},
+    {x:-34,z:-51,label:'Northwest Hills',kind:'hill'},
+    {x:-43,z:-45,label:'Listening Cliff',kind:'cliff'},
+    {x:5,z:-34.6,label:'Reed River',kind:'river'},
+    {x:BRIDGE.x,z:BRIDGE.z,label:'Wooden Bridge',kind:'bridge'},
+    {x:-59.1,z:-67.2,label:'Highland Pasture',kind:'ranch'},
+    {x:-48.5,z:-61.9,label:'Chicken Coop',kind:'coop'},
+    {x:-48.2,z:-81,label:'Pinecrest Mountain',kind:'mountain'},
+    {x:-78.6,z:-94,label:'Hillside Orchard',kind:'orchard'},
+    {x:Sports.x,z:Sports.z,label:'Sports Fields',kind:'sports'},
   ],
 };
 

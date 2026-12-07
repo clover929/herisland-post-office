@@ -14,25 +14,25 @@ import { buildUplands, coastMultiplier, coreCoastMultiplier, highlandCoast, high
 import { buildHighlands, buildHobbyWorkshop, highlandPaths, highlandPoints, hobbyPath, inCoop } from './highlands.js';
 
 const cabinSite = { x: -25.7, z: -2, width: 4.65, depth: 3.9 };
-const cabinEntrance = { id: 'coastal-home', name: '海边小屋', type: 'home', action: '回海边小屋',
+const cabinEntrance = { id: 'coastal-home', name: 'Seaside Cottage', type: 'home', action: 'Enter the cottage',
   x: cabinSite.x, z: cabinSite.z + 3.52, radius: 2.5 };
 const townPoints = [
-  { id: 'post', name: '邮局 · 餐厅', type: 'post', x: 0, z: 1 },
-  { id: 'shop', name: '小镇杂货铺', type: 'shop', x: -12, z: -5 },
+  { id: 'post', name: 'Post Office & Café', type: 'post', x: 0, z: 1 },
+  { id: 'shop', name: 'General Store', type: 'shop', x: -12, z: -5 },
   cabinEntrance,
-  { id: 'dock', name: '帆船码头', type: 'dock', x: 21, z: 10, sailX: 22.8, sailZ: 13.12, landX: 19.2, landZ: 10 },
-  { id: 'grove-mushroom', name: '林间蘑菇', type: 'forage', item: 'mushroom', x: -13, z: -12 },
-  { id: 'grove-herb', name: '野香草', type: 'forage', item: 'herb', x: -18, z: -10 },
-  { id: 'grove-berry', name: '野莓丛', type: 'forage', item: 'berry', x: -10, z: -17 },
-  { id: 'grove-herb-ridge', name: '坡地香草', type: 'forage', item: 'herb', x: -16, z: -18, sunClosed: true },
-  { id: 'grove-mushroom-ridge', name: '松针下的蘑菇', type: 'forage', item: 'mushroom', x: -7, z: -20, sunClosed: true },
-  { id: 'beach-clam', name: '沙滩蛤蜊', type: 'forage', item: 'clam', x: -10, z: 16.2 },
-  { id: 'beach-clam-low', name: '潮水留下的蛤蜊', type: 'forage', item: 'clam', x: -10, z: 19.6, lowOnly: true },
-  { id: 'beach-clam-flat', name: '浅滩蛤蜊', type: 'forage', item: 'clam', x: -19, z: 16.9, lowOnly: true },
-  { id: 'beach-herb', name: '海边香草', type: 'forage', item: 'herb', x: -18, z: 13, sunClosed: true },
-  { id: 'fish-east', name: '东侧浮标', type: 'fish', x: 30, z: 11 },
-  { id: 'fish-north', name: '松湾浮标', type: 'fish', x: 26, z: -11 },
-  { id: 'fish-south', name: '潮汐浮标', type: 'fish', x: 15, z: 25 },
+  { id: 'dock', name: 'Sailing Pier', type: 'dock', x: 21, z: 10, sailX: 22.8, sailZ: 13.12, landX: 19.2, landZ: 10 },
+  { id: 'grove-mushroom', name: 'Woodland mushrooms', type: 'forage', item: 'mushroom', x: -13, z: -12 },
+  { id: 'grove-herb', name: 'Wild herbs', type: 'forage', item: 'herb', x: -18, z: -10 },
+  { id: 'grove-berry', name: 'Wild berry bush', type: 'forage', item: 'berry', x: -10, z: -17 },
+  { id: 'grove-herb-ridge', name: 'Hillside herbs', type: 'forage', item: 'herb', x: -16, z: -18, sunClosed: true },
+  { id: 'grove-mushroom-ridge', name: 'Mushrooms under the pine needles', type: 'forage', item: 'mushroom', x: -7, z: -20, sunClosed: true },
+  { id: 'beach-clam', name: 'Beach clams', type: 'forage', item: 'clam', x: -10, z: 16.2 },
+  { id: 'beach-clam-low', name: 'Clams left by the tide', type: 'forage', item: 'clam', x: -10, z: 19.6, lowOnly: true },
+  { id: 'beach-clam-flat', name: 'Tidal flat clams', type: 'forage', item: 'clam', x: -19, z: 16.9, lowOnly: true },
+  { id: 'beach-herb', name: 'Seaside herbs', type: 'forage', item: 'herb', x: -18, z: 13, sunClosed: true },
+  { id: 'fish-east', name: 'East Buoy', type: 'fish', x: 30, z: 11 },
+  { id: 'fish-north', name: 'Pine Bay Buoy', type: 'fish', x: 26, z: -11 },
+  { id: 'fish-south', name: 'Tide Buoy', type: 'fish', x: 15, z: 25 },
 ];
 const establishedPoints = [...townPoints,...uplandPoints];
 const establishedClearings = [...establishedPoints,{x:-10.8,z:-25.8}];
@@ -213,7 +213,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   island.material.userData.paintSurface = 'terrain';
   island.receiveShadow = true;
   scene.add(island);
-  reportProgress(.41, '海岸与地形已就绪');
+  reportProgress(.41, 'Coast and terrain ready');
 
   const paths = [];
   function path(anchors, width, hue, randomize = random) {
@@ -652,7 +652,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
   instanceSet(props.bloom, blossoms, false);
   instanceSet(props.bead, centers, false);
   instanceSet(props.stone, rocks, false);
-  reportProgress(.66, '城镇与林地已就绪');
+  reportProgress(.66, 'Town and woodland ready');
 
   const distant = [ [-27,-75,6.7], [-37,-74,4.1], [29,-82,6.0], [40,-80,4.9], [62,7,3.3], [37,47,3.2], [-51,29,3.0], [-63,-26,4.4] ];
   instanceSet(props.skerry, distant.map(([x,z,s], i) => [x,-.8,z,s*1.9,s*.30,s,i%2 ? '#9faeaa' : '#899f9c',i*.2]), false);
@@ -1135,7 +1135,7 @@ export function createWorld(canvas, reportProgress = () => {}) {
     wasArrival = arriving;
   }
   applyPaintSurface(scene);
-  reportProgress(.88, '角色与场景光线已就绪');
+  reportProgress(.88, 'Characters and lighting ready');
   resize();
   const trails=paths.map(({samples})=>samples.filter((_,i)=>i%3===0||i===samples.length-1).map(({x,z})=>[x,z]));
   return {points,inCoop,inPasture,inSports,orchardRegion,landOutline,mapData:{...mapData,trails},playerMapPose,update,move,resize,soundSources:highlands.soundSources};
